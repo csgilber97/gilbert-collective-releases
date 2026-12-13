@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- New dark charcoal/navy and emerald workspace, optional light mode saved per browser, responsive sidebar, global inventory search and refresh.
+- Live inventory metrics, category distribution, clickable category cards, recent movements, configuration indicators, drive overview and scan-report cards.
+- Preserves existing HA ingress authentication, inventory APIs, SQLite data, Gemini settings, existing QR payloads, Brother label artwork and printing.
+- This HA-first release is the visual redesign, not completion of the standalone desktop, SMART or recovery roadmap. Actual HA installation and device rendering require verification.
+
 ## 0.2.6
 
 - Local Windows automatic scan-summary synchronization through the existing authenticated Samba share. One-time pairing key, signed inbox and receipts, retry on reconnect. No new network ports. Existing JSON import retained. No file paths or content shared.
