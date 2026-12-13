@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "version": "0.2.8",
+  "base": "0.2.7",
+  "files": {},
+  "notes": "Initial managed launcher for the 0.2.7 desktop preview. In-app update checks, staged checksummed program updates and previous-version rollback. No HA server update or inventory schema changes."
+}
