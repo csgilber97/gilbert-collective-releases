@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Fix broken left border in label artwork: inset the entire QR bitmap and quiet zone within the frame. Applies to all categories. No change to artwork dimensions, printer settings, QR payloads or database.
+
 ## 0.2.3
 
 - Import a v0.2.x SQLite inventory backup (up to 64 MiB) into an entirely empty installation; no overwrite or merge. Photos, IDs, QR payloads, movement and print history preserved. Pending print jobs require manual review. Gemini key and printer IP must be entered separately.

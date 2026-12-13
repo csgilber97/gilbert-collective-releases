@@ -181,8 +181,11 @@ def label(ident):
  img=Image.new('RGB',(width,height),'white'); draw=ImageDraw.Draw(img)
  draw.rounded_rectangle((6,6,width-7,height-7),radius=16,outline='black',width=5)
  qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4,mask_pattern=0); qr.add_data(r['qr']); qr.make(fit=True)
- q=qr.make_image().convert('RGB'); factor=max(1,272//q.width); q=q.resize((q.width*factor,q.height*factor),Image.Resampling.NEAREST)
- img.paste(q,((276-q.width)//2,(height-q.height)//2))
+ # Keep the QR bitmap, including its white quiet zone, inside the border.
+ q=qr.make_image().convert('RGB'); factor=244//q.width
+ if factor<1: raise ValueError('QR payload too large for label.')
+ q=q.resize((q.width*factor,q.height*factor),Image.Resampling.NEAREST)
+ img.paste(q,(16+(244-q.width)//2,(height-q.height)//2))
  x=278; right=width-17
  def clean(s): return ' '.join(str(s or '').split())
  def fit(s,size,available,bold=True,minimum=15):
