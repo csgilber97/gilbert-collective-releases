@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+- Local Windows automatic scan-summary synchronization through the existing authenticated Samba share. One-time pairing key, signed inbox and receipts, retry on reconnect. No new network ports. Existing JSON import retained. No file paths or content shared.
+- 23 additional preloaded inventory categories, suggested subtypes and specification fields in registration. Existing IDs unchanged. Custom category editing and typed custom fields are not yet implemented.
+- Desktop 0.2.6 retains previous local catalogs; matching scan summaries can be sent without rescanning. Windows/HA end-to-end deployment not yet tested.
+
 ## 0.2.5
 
 - New monochrome HD labels: upper-right QR, name, capacity, Windows-reported health, scanned-volume free space, photo/video/document counts, scan date and interface. SATA default; IDE and other choices selectable. Unscanned values are unknown, partial counts marked +. Existing QR payloads preserved. No standalone family links yet.

@@ -1,5 +1,5 @@
 name: The Gilbert Collective
-version: '0.2.5'
+version: '0.2.6'
 slug: gilbert_collective
 description: Private family inventory and label studio
 arch: [amd64, aarch64]
@@ -17,3 +17,6 @@ options:
 schema:
   printer_ip: str
   left_margin_mm: int(0,5)
+
+map:
+  - share:rw
