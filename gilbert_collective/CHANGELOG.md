@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+- Import a v0.2.x SQLite inventory backup (up to 64 MiB) into an entirely empty installation; no overwrite or merge. Photos, IDs, QR payloads, movement and print history preserved. Pending print jobs require manual review. Gemini key and printer IP must be entered separately.
+- Add configurable 0–5 mm left label margin, default 3 mm; artwork width unchanged. Physical print test required.
+- Update displayed application version.
+- Existing local app must remain installed until migration is verified. Private Drive folder mappings are not bundled; imported QR payloads remain unchanged. Windows standalone, cloud sync and family access are not yet available.
+
 ## 0.2.2
 
-- Initial GitHub distribution baseline of the existing inventory application.
-- Unified bordered labels, item detail and photo gallery, AI review and Brother printing.
-- Known issue: physical labels may clip at the left edge; correction deferred to the next build.
-- Existing local installations must be migrated separately; do not uninstall or replace a populated installation to switch repositories.
+- Initial GitHub distribution baseline; unified bordered labels, item detail and photo gallery, AI review and Brother printing.

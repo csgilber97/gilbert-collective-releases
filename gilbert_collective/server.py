@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
 import qrcode
+from migration import import_backup, MAX_BACKUP
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 ROOT=Path(os.environ.get('GC_DATA','/data')); ROOT.mkdir(parents=True,exist_ok=True)
 DB=ROOT/'collective.sqlite3'; CSRF=secrets.token_urlsafe(32); LOCAL=os.environ.get('GC_LOCAL')=='1'
@@ -165,6 +166,9 @@ def move(d):
    assert p not in seen,'A location cannot contain itself.'; seen.add(p)
    rec=c.execute('SELECT location,category FROM items WHERE id=?',(p,)).fetchone(); assert rec and rec['category'] in ('Location','Storage tote'),'Invalid destination.'; p=rec['location']
   c.execute('UPDATE items SET location=? WHERE id=?',(dest,item)); c.execute('INSERT INTO moves(item,old,new,created) VALUES (?,?,?,?)',(item,old['location'],dest,now()))
+def label_margin():
+ try: return max(0,min(5,int(json.loads((ROOT/'options.json').read_text()).get('left_margin_mm',3))))
+ except (OSError,ValueError,TypeError): return 3
 def label(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.specs,'') specs,coalesce(e.summary,'') summary,coalesce(e.objects,'[]') objects,coalesce(l.name,'') location_name FROM items i LEFT JOIN item_extra e ON e.item=i.id LEFT JOIN items l ON l.id=i.location WHERE i.id=?",(ident,)).fetchone()
@@ -172,7 +176,8 @@ def label(ident):
  # 320 printable dots on 24 mm tape at 360 dpi. Reserve feed/cut allowance.
  # Keep the known-working print command; actual cut length needs measurement.
  cat=r['category']; tote=cat=='Storage tote'; compact=cat in ('Hard drive','Tool / equipment','Networking','Household item')
- width,height=(1450 if tote else 690 if compact else 1200),320
+ total_width,height=(1450 if tote else 690 if compact else 1200),320
+ left_pad=round(label_margin()*360/25.4); right_pad=14; width=total_width-left_pad-right_pad
  img=Image.new('RGB',(width,height),'white'); draw=ImageDraw.Draw(img)
  draw.rounded_rectangle((6,6,width-7,height-7),radius=16,outline='black',width=5)
  qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4,mask_pattern=0); qr.add_data(r['qr']); qr.make(fit=True)
@@ -228,7 +233,8 @@ def label(ident):
    if desc: line(desc,x,205,right,257,33,True,False,17)
   draw.line((x,260,right,260),fill='black',width=3)
   line(loc,x,264,right,300,26,True,False,15)
- out=io.BytesIO(); img.save(out,'PNG'); return out.getvalue()
+ canvas=Image.new('RGB',(total_width,height),'white'); canvas.paste(img,(left_pad,0))
+ out=io.BytesIO(); canvas.save(out,'PNG'); return out.getvalue()
 def queue(ident):
  with db() as c:
   assert c.execute('SELECT 1 FROM items WHERE id=?',(ident,)).fetchone(),'Unknown item.'
@@ -280,7 +286,11 @@ class Handler(BaseHTTPRequestHandler):
   if not self.allowed(): return
   if not hmac.compare_digest(self.headers.get('X-GC-Token',''),CSRF): return self.js({'error':'Refresh the app and try again.'},403)
   try:
-   n=int(self.headers.get('Content-Length','0')); assert 0<n<=42_000_000,'Request too large.'; d=json.loads(self.rfile.read(n)); path=urlsplit(self.path).path
+   n=int(self.headers.get('Content-Length','0')); path=urlsplit(self.path).path
+   if path=='/api/import-backup':
+    if not 0<n<=MAX_BACKUP: return self.js({'error':'Choose a backup no larger than 64 MiB.'},400)
+    return self.js({'counts':import_backup(db,self.rfile,n)})
+   assert 0<n<=42_000_000,'Request too large.'; d=json.loads(self.rfile.read(n))
    if path=='/api/register': return self.js({'id':register(d)})
    if path=='/api/edit': return self.js({'id':edit(d)})
    if path=='/api/ai-settings': return self.js(ai_save(d))
