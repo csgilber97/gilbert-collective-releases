@@ -4,7 +4,8 @@ import tempfile
 from pathlib import Path
 
 MAX_BACKUP = 64 * 1024 * 1024
-TABLES = ('items', 'photos', 'moves', 'jobs', 'item_extra', 'ai_usage')
+BASE_TABLES = ('items', 'photos', 'moves', 'jobs', 'item_extra', 'ai_usage')
+TABLES = BASE_TABLES + ('drive_scans',)
 
 def import_backup(db, stream, size):
     if not 0 < size <= MAX_BACKUP:
@@ -27,7 +28,8 @@ def import_backup(db, stream, size):
             src.execute('PRAGMA trusted_schema=OFF')
             src.execute('PRAGMA query_only=ON')
             schema = src.execute("SELECT name,type FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").fetchall()
-            if {name for name, kind in schema if kind == 'table'} != set(TABLES) or any(kind not in ('table','index') for name,kind in schema):
+            source_tables = {name for name, kind in schema if kind == 'table'}
+            if source_tables not in (set(BASE_TABLES),set(TABLES)) or any(kind not in ('table','index') for name,kind in schema):
                 raise ValueError('Unsupported backup schema. Export from Collective v0.2.x.')
             if src.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
                 raise ValueError('Backup failed SQLite integrity check.')
@@ -38,6 +40,7 @@ def import_backup(db, stream, size):
                 dest.execute('PRAGMA defer_foreign_keys=ON')
                 counts = {}
                 for t in TABLES:
+                    if t not in source_tables: continue
                     cols = [r[1] for r in dest.execute('PRAGMA table_info('+t+')')]
                     if [r[1] for r in src.execute('PRAGMA table_info('+t+')')] != cols:
                         raise ValueError('Backup columns do not match: '+t)

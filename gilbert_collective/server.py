@@ -5,6 +5,8 @@ from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
 import qrcode
 from migration import import_backup, MAX_BACKUP
+from drive_reports import init_scans, import_scan
+from hd_label import draw_hd
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 ROOT=Path(os.environ.get('GC_DATA','/data')); ROOT.mkdir(parents=True,exist_ok=True)
 DB=ROOT/'collective.sqlite3'; CSRF=secrets.token_urlsafe(32); LOCAL=os.environ.get('GC_LOCAL')=='1'
@@ -34,6 +36,7 @@ def init():
   CREATE TABLE IF NOT EXISTS item_extra(item TEXT PRIMARY KEY REFERENCES items(id),summary TEXT DEFAULT '',specs TEXT DEFAULT '',keywords TEXT DEFAULT '',objects TEXT DEFAULT '[]',updated TEXT);
   CREATE TABLE IF NOT EXISTS ai_usage(day TEXT PRIMARY KEY,calls INTEGER DEFAULT 0,input_tokens INTEGER DEFAULT 0,output_tokens INTEGER DEFAULT 0);
   UPDATE jobs SET state='review',detail='Interrupted during printing; check physical output before retrying.' WHERE state='sending';''')
+ init_scans(db)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
 def snapshot():
  with db() as c: return {'items':rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC"),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
@@ -87,7 +90,7 @@ def save_extra(c,ident,d):
 def item_detail(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,e.updated FROM items i LEFT JOIN item_extra e ON e.item=i.id WHERE i.id=?",(ident,)).fetchone(); assert r,'Item not found.'
-  return {'item':dict(r),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,))}
+  return {'item':dict(r),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC LIMIT 25',(ident,))]}
 
 def edit(d):
  ident=d.get('id'); clean=clean_photos(d.get('photos',[])); remove=d.get('remove_photos',[])
@@ -172,12 +175,18 @@ def label_margin():
 def label(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.specs,'') specs,coalesce(e.summary,'') summary,coalesce(e.objects,'[]') objects,coalesce(l.name,'') location_name FROM items i LEFT JOIN item_extra e ON e.item=i.id LEFT JOIN items l ON l.id=i.location WHERE i.id=?",(ident,)).fetchone()
+  latest=c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 1',(ident,)).fetchone()
  assert r,'Item not found.'
  # 320 printable dots on 24 mm tape at 360 dpi. Reserve feed/cut allowance.
  # Keep the known-working print command; actual cut length needs measurement.
  cat=r['category']; tote=cat=='Storage tote'; compact=cat in ('Hard drive','Tool / equipment','Networking','Household item')
  total_width,height=(1450 if tote else 690 if compact else 1200),320
  left_pad=round(label_margin()*360/25.4); right_pad=14; width=total_width-left_pad-right_pad
+ if cat=='Hard drive':
+  total_width=850; width=total_width-left_pad-right_pad
+  img=draw_hd(dict(r),json.loads(latest[0]) if latest else None,width,height)
+  canvas=Image.new('RGB',(total_width,height),'white'); canvas.paste(img,(left_pad,0))
+  out=io.BytesIO(); canvas.save(out,'PNG'); return out.getvalue()
  img=Image.new('RGB',(width,height),'white'); draw=ImageDraw.Draw(img)
  draw.rounded_rectangle((6,6,width-7,height-7),radius=16,outline='black',width=5)
  qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4,mask_pattern=0); qr.add_data(r['qr']); qr.make(fit=True)
@@ -294,6 +303,7 @@ class Handler(BaseHTTPRequestHandler):
     if not 0<n<=MAX_BACKUP: return self.js({'error':'Choose a backup no larger than 64 MiB.'},400)
     return self.js({'counts':import_backup(db,self.rfile,n)})
    assert 0<n<=42_000_000,'Request too large.'; d=json.loads(self.rfile.read(n))
+   if path=='/api/import-drive-scan': return self.js(import_scan(db,d))
    if path=='/api/register': return self.js({'id':register(d)})
    if path=='/api/edit': return self.js({'id':edit(d)})
    if path=='/api/ai-settings': return self.js(ai_save(d))

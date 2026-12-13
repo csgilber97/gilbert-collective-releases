@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5
+
+- New monochrome HD labels: upper-right QR, name, capacity, Windows-reported health, scanned-volume free space, photo/video/document counts, scan date and interface. SATA default; IDE and other choices selectable. Unscanned values are unknown, partial counts marked +. Existing QR payloads preserved. No standalone family links yet.
+- Import Windows JSON scan reports into existing hard drive records through authenticated HA Ingress. Serial mismatch rejected, scan history retained, old backups supported. Report covers one mounted volume, not every partition or SMART self-test. No new exposed port.
+- Label drawing and example QR decoding tested locally; full HA update and physical printer testing pending.
+
 ## 0.2.4
 
 - Fix broken left border in label artwork: inset the entire QR bitmap and quiet zone within the frame. Applies to all categories. No change to artwork dimensions, printer settings, QR payloads or database.
