@@ -1,5 +1,5 @@
 name: The Gilbert Collective
-version: '0.3.0'
+version: '0.3.1'
 slug: gilbert_collective
 description: Private family inventory and label studio
 arch: [amd64, aarch64]

@@ -1,11 +1,22 @@
 # Changelog
 
+## 0.3.1
+
+- Enable the matching Windows workspace bridge through the existing authenticated Samba connection. Use a separate workspace key; the scan-only key remains unchanged. No new network listener.
+- Store a verified owner-only SQLite backup of existing inventory, photos and history on the app data volume before starting the new version. Do not restore or replace the live database.
+- Add drive report graphs and robust PNG label preview; preserve QR payloads and existing inventory IDs.
+- Workspace responses may contain private inventory data. Restrict Samba access to trusted accounts; HMAC signing is not encryption. Do not publish keys or expose Samba to the internet.
+
 ## 0.3.0
 
 - New dark charcoal/navy and emerald workspace, optional light mode saved per browser, responsive sidebar, global inventory search and refresh.
 - Live inventory metrics, category distribution, clickable category cards, recent movements, configuration indicators, drive overview and scan-report cards.
 - Preserves existing HA ingress authentication, inventory APIs, SQLite data, Gemini settings, existing QR payloads, Brother label artwork and printing.
 - This HA-first release is the visual redesign, not completion of the standalone desktop, SMART or recovery roadmap. Actual HA installation and device rendering require verification.
+
+## 0.2.7 development
+
+- Separate signed local workspace bridge for inventory, item details, photos, registration, editing, Gemini analysis, labels and print queue; no browser navigation or network listener. Explicit per-scan serial mismatch review; sticker serial unchanged. Separate full-access workspace key. No family access or live QR changes. Development only, deployment unverified.
 
 ## 0.2.6
 

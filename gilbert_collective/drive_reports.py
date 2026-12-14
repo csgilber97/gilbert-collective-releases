@@ -7,7 +7,7 @@ def init_scans(db):
         c.execute("CREATE TABLE IF NOT EXISTS drive_scans(scan_id TEXT PRIMARY KEY,item TEXT NOT NULL REFERENCES items(id),created TEXT NOT NULL,report TEXT NOT NULL)")
         c.execute("CREATE INDEX IF NOT EXISTS drive_scans_item ON drive_scans(item,created)")
 
-def import_scan(db, d):
+def import_scan(db, d, approved=False):
     if not isinstance(d,dict) or d.get("schema")!=1:
         raise ValueError("Unsupported drive report.")
     item=str(d.get("asset_id",""))
@@ -43,9 +43,10 @@ def import_scan(db, d):
         old=(row["serial"] or "").strip()
         new=report["serial"]
         unknown={"","unknown","n/a","na","none"}
-        if old.casefold() not in unknown and new.casefold() not in unknown and old.casefold()!=new.casefold():
+        if not approved and old.casefold() not in unknown and new.casefold() not in unknown and old.casefold()!=new.casefold():
             raise ValueError("Hardware serial does not match the inventory record. Verify the drive first.")
         report["identity"]="serial matched" if old.casefold() not in unknown and old.casefold()==new.casefold() else "user-confirmed ID; serial not verified"
+        if approved: report["identity"]="physical identity confirmed by paired desktop; original sticker serial preserved"
         existing=c.execute("SELECT report FROM drive_scans WHERE scan_id=?",(scan_id,)).fetchone()
         encoded=json.dumps(report,sort_keys=True)
         if existing:

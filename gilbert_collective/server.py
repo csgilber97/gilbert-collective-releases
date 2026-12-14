@@ -1,4 +1,4 @@
-import re, urllib.request, urllib.error, base64, datetime, hashlib, hmac, io, ipaddress, json, os, secrets, sqlite3, subprocess, tempfile, threading, time, zipfile
+import re, urllib.request, urllib.error, base64, datetime, hashlib, hmac, io, ipaddress, json, os, secrets, sqlite3, subprocess, tempfile, threading, time, zipfile, uuid
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
@@ -8,6 +8,8 @@ from migration import import_backup, MAX_BACKUP
 from drive_reports import init_scans, import_scan
 from hd_label import draw_hd
 from sync_server import setup as sync_setup, loop as sync_loop
+from workspace_bridge import setup as workspace_setup, loop as workspace_loop
+from sync_client import canonical, signed, verified, atomic
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 ROOT=Path(os.environ.get('GC_DATA','/data')); ROOT.mkdir(parents=True,exist_ok=True)
 DB=ROOT/'collective.sqlite3'; CSRF=secrets.token_urlsafe(32); LOCAL=os.environ.get('GC_LOCAL')=='1'
@@ -20,7 +22,7 @@ def drive_folders():
   return values if isinstance(values,list) and all(isinstance(v,str) and re.fullmatch(r'[A-Za-z0-9_-]{10,200}',v) for v in values) else []
  except (OSError,ValueError,TypeError): return []
 DRIVES=drive_folders()
-SYNC_SHARE=Path('/share/gilbert_collective_sync'); SYNC_KEY=''; SYNC_ERROR=''
+SYNC_SHARE=Path('/share/gilbert_collective_sync'); SYNC_KEY=''; SYNC_ERROR=''; WORKSPACE_KEY=''; WORKSPACE_ERROR=''
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 @contextmanager
 def db():
@@ -269,6 +271,33 @@ def worker():
    except Exception as e: state='review'; detail=str(e)[:500]
    with db() as c: c.execute('UPDATE jobs SET state=?,detail=? WHERE id=?',(state,detail,j['id']))
   except Exception as e: print('Queue error:',str(e),flush=True)
+
+def workspace_dispatch(action,d):
+ if action=='inventory':
+  s=snapshot(); return {'items':s['items'],'categories':list(CATS),'jobs':s['jobs']}
+ if action=='item': return item_detail(d.get('id'))
+ if action=='photo':
+  with db() as c: r=c.execute('SELECT data FROM photos WHERE id=?',(int(d['id']),)).fetchone()
+  if not r: raise ValueError('Photo not found.')
+  return base64.b64encode(r[0]).decode('ascii')
+ if action=='label': return base64.b64encode(label(d.get('id'))).decode('ascii')
+ if action=='print': return {'job':queue(d.get('id'))}
+ if action=='register': return {'id':register(d)}
+ if action=='edit': return {'id':edit(d)}
+ if action=='analyze': return ai_analyze(d)
+ if action=='approve_scan':
+  if not SYNC_KEY: raise ValueError('Scan synchronization unavailable.')
+  report=d['report']; sid=str(uuid.UUID(report['scan_id']))
+  digest=hashlib.sha256(canonical(report)).hexdigest()
+  receipt=SYNC_SHARE/'receipts'/(sid+'.json')
+  if not receipt.is_file() or receipt.is_symlink(): raise ValueError('Wait for a signed review receipt first.')
+  ack=verified(SYNC_KEY,json.loads(receipt.read_text()))
+  if ack.get('scan_id')!=sid or ack.get('digest')!=digest or ack.get('status')!='review' or 'serial' not in ack.get('message','').lower(): raise ValueError('Only the exact rejected serial mismatch can be approved.')
+  result=import_scan(db,report,approved=True)
+  atomic(receipt,signed(SYNC_KEY,dict(scan_id=sid,digest=digest,status='accepted',message='Physical identity confirmed by paired desktop; sticker serial preserved')))
+  return result
+ raise ValueError('Unsupported workspace operation.')
+
 class Handler(BaseHTTPRequestHandler):
  def respond(self,status,data,kind='application/json',extra=None):
   self.send_response(status); self.send_header('Content-Type',kind); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Referrer-Policy','no-referrer'); self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'");
@@ -284,6 +313,7 @@ class Handler(BaseHTTPRequestHandler):
   try:
    if path=='/': return self.respond(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
    if path=='/api/state': return self.js(snapshot())
+   if path=='/api/workspace-pairing': return self.js({'key':WORKSPACE_KEY,'error':WORKSPACE_ERROR})
    if path=='/api/desktop-pairing': return self.js({'key':SYNC_KEY,'ready':bool(SYNC_KEY),'error':SYNC_ERROR,'folder':'share/gilbert_collective_sync'})
    if path.startswith('/api/item/'): return self.js(item_detail(path.rsplit('/',1)[1]))
    if path.startswith('/api/label/'): return self.respond(200,label(path.rsplit('/',1)[1]),'image/png')
@@ -329,9 +359,41 @@ class Handler(BaseHTTPRequestHandler):
     return self.js({'ok':True})
    self.js({'error':'Not found'},404)
   except Exception as e: self.js({'error':str(e)},400)
+def pre_release_backup():
+ # Keep a durable, owner-only backup on the existing app volume before any schema work.
+ if not DB.exists(): return
+ dest=ROOT/'pre-0.3.1.sqlite3'
+ if dest.exists():
+  with sqlite3.connect(dest) as c:
+   if c.execute('PRAGMA quick_check').fetchall()!=[('ok',)]: raise RuntimeError('Existing pre-update inventory backup failed integrity check.')
+  return
+ tmp=ROOT/('.pre-0.3.1-'+uuid.uuid4().hex+'.tmp')
+ try:
+  fd=os.open(tmp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
+  with db() as src:
+   target=sqlite3.connect(tmp)
+   try:
+    src.backup(target)
+    if target.execute('PRAGMA quick_check').fetchall()!=[('ok',)]: raise RuntimeError('Pre-update inventory backup failed integrity check.')
+    for name in ('items','photos','moves','jobs','drive_scans'):
+     if src.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone():
+      if src.execute('SELECT COUNT(*) FROM '+name).fetchone()[0]!=target.execute('SELECT COUNT(*) FROM '+name).fetchone()[0]: raise RuntimeError('Pre-update inventory backup row counts differ.')
+   finally:target.close()
+  with tmp.open('rb') as f:os.fsync(f.fileno())
+  os.replace(tmp,dest)
+  fd=os.open(ROOT,os.O_RDONLY)
+  try:os.fsync(fd)
+  finally:os.close(fd)
+  print('Pre-update inventory backup verified and retained locally.',flush=True)
+ finally:
+  if tmp.exists():tmp.unlink()
 if __name__=='__main__':
+ pre_release_backup()
  init()
  try:
   SYNC_KEY=sync_setup(ROOT,SYNC_SHARE); threading.Thread(target=sync_loop,args=(SYNC_SHARE,SYNC_KEY,lambda d:import_scan(db,d)),daemon=True).start()
  except Exception as e: SYNC_ERROR=str(e); print('Desktop sync unavailable:',SYNC_ERROR,flush=True)
+ try:
+  WORKSPACE_KEY=workspace_setup(ROOT,SYNC_SHARE); threading.Thread(target=workspace_loop,args=(SYNC_SHARE,WORKSPACE_KEY,db,workspace_dispatch),daemon=True).start()
+ except Exception as e: WORKSPACE_ERROR=str(e); print('Workspace unavailable:',WORKSPACE_ERROR,flush=True)
  threading.Thread(target=worker,daemon=True).start(); ThreadingHTTPServer(('127.0.0.1' if LOCAL else '0.0.0.0',int(os.environ.get('GC_PORT','8099'))),Handler).serve_forever()

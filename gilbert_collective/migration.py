@@ -28,7 +28,7 @@ def import_backup(db, stream, size):
             src.execute('PRAGMA trusted_schema=OFF')
             src.execute('PRAGMA query_only=ON')
             schema = src.execute("SELECT name,type FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").fetchall()
-            source_tables = {name for name, kind in schema if kind == 'table'}
+            source_tables = {name for name, kind in schema if kind == 'table'} - {'desktop_requests'}
             if source_tables not in (set(BASE_TABLES),set(TABLES)) or any(kind not in ('table','index') for name,kind in schema):
                 raise ValueError('Unsupported backup schema. Export from Collective v0.2.x.')
             if src.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
