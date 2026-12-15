@@ -270,8 +270,9 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                         )
                     with s.db() as c:
                         s.attach_drive_summaries(c,items)
+                        computers=s.computer_summaries(c)
                     return self.send(
-                        dict(items=items, categories=list(s.CATS), name=member[0])
+                        dict(items=items, categories=list(s.CATS), name=member[0], computers=computers)
                     )
                 if not post and path.startswith("/photo/"):
                     with s.db() as c:

@@ -1,22 +1,22 @@
 'use strict';
 const el=id=>document.getElementById(id), say=t=>el('notice').textContent=t;
-let inventory=[],categories=[],item=null,limit=40,requestId,device;
+let inventory=[],categories=[],computers=[],item=null,limit=40,requestId,device;const pcOpen=new Set(),volumeOpen=new Set();
 let pendingPhotos=[],photoBusy=false,saving=false,photoVersion=0,savedPhotoCount=0;
 const fields=['name','brand','model','serial','capacity','condition','contents','notes','location','category'];
 function page(id){
- for(const k of ['home','editor','join'])el(k).hidden=k!==id;
- el('logout').hidden=id==='join';window.scrollTo(0,0)
+ for(const k of ['home','computers','editor','join'])el(k).hidden=k!==id;
+ el('logout').hidden=id==='join';el('familyNav').hidden=!['home','computers'].includes(id);for(const [k,v] of [['inventoryTab','home'],['computersTab','computers']])el(k).setAttribute('aria-current',id===v?'page':'false');window.scrollTo(0,0)
 }
 async function api(path,data){
  const r=await fetch('/'+path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Family':'1'},body:JSON.stringify(data)}:{cache:'no-store'});
  const result=await r.json();
- if(r.status===401){inventory=[];item=null;photoVersion++;pendingPhotos=[];savedPhotoCount=0;renderPendingPhotos();el('list').replaceChildren();el('gallery').replaceChildren();el('editor').reset();page('join')}
+ if(r.status===401){inventory=[];computers=[];pcOpen.clear();volumeOpen.clear();el('computerList').replaceChildren();item=null;photoVersion++;pendingPhotos=[];savedPhotoCount=0;renderPendingPhotos();el('list').replaceChildren();el('gallery').replaceChildren();el('editor').reset();page('join')}
  if(!r.ok)throw Error(result.error||'Request failed');
  return result
 }
 const run=fn=>async e=>{e?.preventDefault();say('');try{await fn(e)}catch(err){say(err.message)}};
 async function refresh(){
- const d=await api('inventory');inventory=d.items;categories=d.categories;device=d.name;draw()
+ const d=await api('inventory');inventory=d.items;categories=d.categories;computers=d.computers||[];device=d.name;draw();drawComputers()
 }
 async function home(){await refresh();page('home')}
 function image(id){
@@ -33,6 +33,26 @@ function driveStats(r){
  if(Number.isFinite(t)&&t>0&&Number.isFinite(f)&&f>=0&&f<=t){const bar=make('span',undefined,'storagebar'),fill=make('i');fill.style.width=(100*f/t)+'%';bar.append(fill);box.append(make('small',fmt(f)+' free · '+fmt(t-f)+' used · scanned volume'),bar)}else box.append(make('small','Free space not measured'));
  const stamp=new Date(r.created);box.append(make('small','Last scan: '+(Number.isNaN(stamp.getTime())?'Unknown':stamp.toLocaleString())),make('small',[r.bus,r.model,Number.isFinite(r.capacity_bytes)?fmt(r.capacity_bytes):''].filter(Boolean).join(' · ')));return box
 }
+function drawComputers(){
+ const out=el('computerList');out.replaceChildren();
+ const make=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e};
+ for(const pc of computers){
+  const box=make('details',undefined,'family-pc');box.open=pcOpen.has(pc.id);box.ontoggle=()=>box.open?pcOpen.add(pc.id):pcOpen.delete(pc.id);
+  const head=make('summary');head.append(make('strong',pc.id,'pc-id'),make('span',pc.name||pc.model||'Workstation'),make('small',(pc.online?'Online':pc.seen?'Offline':'Not checked in')+' · '+pc.volumes.length+' saved volumes'));box.append(head);
+  if(pc.seen)box.append(make('small','Last seen: '+new Date(pc.seen*1000).toLocaleString()));
+  for(const v of pc.volumes){
+   const key=pc.id+'/'+v.asset_id+'/'+v.volume_letter,d=make('details',undefined,'family-volume');d.open=volumeOpen.has(key);d.ontoggle=()=>d.open?volumeOpen.add(key):volumeOpen.delete(key);
+   const summary=make('summary'),label=(v.asset_id===pc.id?'':v.asset_id+' · ')+(v.volume_letter?v.volume_letter+':':'Volume unknown');summary.append(make('strong',label),make('small',(v.counts?.files??'—')+' files · '+(v.status==='partial'?'Partial index':'Saved index')));d.append(summary,driveStats(v));
+   if(v.asset_id!==pc.id){const b=make('button','Drive inventory record');b.type='button';b.onclick=run(()=>edit(v.asset_id));d.append(b)}
+   box.append(d)
+  }
+  if(!pc.volumes.length)box.append(make('small','No accepted storage catalogs yet.'));
+  const b=make('button','Computer inventory record');b.type='button';b.onclick=run(()=>edit(pc.id));box.append(b);out.append(box)
+ }
+ if(!computers.length)out.append(make('p','No registered computers yet.'));
+}
+el('inventoryTab').onclick=run(home);
+el('computersTab').onclick=run(async()=>{await refresh();page('computers')});
 function draw(){
  const q=el('search').value.trim().toLowerCase(),names=new Map(inventory.map(i=>[i.id,i.name]));
  const found=inventory.filter(i=>[i.name,i.id,i.category,i.brand,i.model,i.location,names.get(i.location)].join(' ').toLowerCase().includes(q));
@@ -110,6 +130,6 @@ el('editor').onsubmit=run(async()=>{
  photoVersion++;pendingPhotos=[];el('search').value='';await home();say('Saved '+r.id)
  }finally{saving=false;renderPendingPhotos()}
 });
-setInterval(()=>{if(!document.hidden&&!el('home').hidden)refresh().catch(e=>say(e.message))},20000);
+setInterval(()=>{if(!document.hidden&&(!el('home').hidden||!el('computers').hidden))refresh().catch(e=>say(e.message))},20000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 home().catch(e=>say(e.message));

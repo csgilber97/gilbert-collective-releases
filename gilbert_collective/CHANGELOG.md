@@ -1,12 +1,16 @@
-# 0.4.2
-
-- Shared inventory drive diagnostics on HA and family phone.
-- Twelve inventory photos per save; multi-select and review on phones.
-- Collapsible Windows disk rows, workstation-owned internal volume indexes, visible computer roster.
-- Compact Windows photo gallery with bounded local thumbnail cache.
-- Existing inventory, paired devices and saved catalogs retained. Update HA before Windows.
-
 # Changelog
+
+## 0.4.3
+
+- Computer-centered desktop layout, compact expandable other computers, and separate live versus saved storage.
+- Independent desktop sidebar scrolling with integrated update and rollback controls.
+- Print label in Drive Studio, replacing redundant navigation.
+- HA and paired family phones show expandable per-computer storage reports and check-in status without exposing indexed file paths.
+- Preserve existing 0.4.2 indexes, inventory photos, printer setup and pairings.
+
+## 0.4.2
+
+- Drive diagnostics, twelve-photo saves, collapsible disk rows, PC-owned volume indexes, local photo thumbnails and sync improvements.
 
 ## 0.4.0
 

@@ -61,8 +61,32 @@ def attach_drive_summaries(c,items):
  for i in items:
   if i['category']=='Hard drive': i['latest_scan']=latest.get(i['id'])
  return items
+def computer_summaries(c):
+ # Accepted summaries and signed catalog provenance only. No paths, serials,
+ # device tokens, network addresses, or file contents go to the family UI.
+ computers={r['id']:dict(id=r['id'],name=r['name'],brand=r['brand'],model=r['model'],volumes=[],online=False) for r in c.execute("SELECT id,name,brand,model FROM items WHERE category='Computer' ORDER BY id")}
+ for p in network.peers(c):
+  if p['pc'] in computers:
+   computers[p['pc']].update(host=p['host'],online=p['online'],seen=p['seen'])
+ latest={}
+ for row in c.execute("SELECT d.item,d.report,cat.pc,cat.report catalog_report FROM drive_scans d LEFT JOIN catalogs cat ON cat.sid=d.scan_id AND cat.complete=1 ORDER BY d.created DESC,d.scan_id DESC"):
+  try:
+   r=json.loads(row['report']); asset=row['item']
+   if asset in computers and r.get('scan_scope')=='computer_files' and r.get('scanned_on_pc')==asset:
+    owner=asset; letter=r.get('volume_letter','')
+   elif asset.startswith('HD-') and row['pc'] in computers and row['catalog_report']:
+    cat=json.loads(row['catalog_report']);owner=row['pc'];letter=cat.get('volume_letter','')
+   else: continue
+   if not isinstance(letter,str) or not re.fullmatch('[A-Z]',letter):letter=''
+   key=(owner,asset,letter)
+   if key in latest:continue
+   v=drive_summary(r);v.update(asset_id=asset,volume_letter=letter)
+   latest[key]=v;computers[owner]['volumes'].append(v)
+  except (TypeError,ValueError,KeyError):continue
+ for pc in computers.values():pc['volumes'].sort(key=lambda v:(v['asset_id']!=pc['id'],v['asset_id'],v['volume_letter']))
+ return list(computers.values())
 def snapshot():
- with db() as c: return {'items':attach_drive_summaries(c,rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC")),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
+ with db() as c: return {'items':attach_drive_summaries(c,rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC")),'computers':computer_summaries(c),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
 def printer_ip():
  try:
   p=json.loads((ROOT/'options.json').read_text()).get('printer_ip',''); ip=ipaddress.ip_address(p)
