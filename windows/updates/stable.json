@@ -1,14 +1,9 @@
 {
   "schema": 1,
-  "version": "0.4.2",
-  "base": null,
+  "version": "0.4.3",
+  "base": "0.4.2",
   "files": {
-    "Gilbert_Collective.py": "78e5c58ffe6b4ad027a19d991d77a5f818b647abb7c249efc546f6eab4d72ac8",
-    "drive_engine.py": "7e07d2da21d11605f3152dd382cb4a60acc918d178000cfda3429f833eb73ac0",
-    "sync_client.py": "d1616f5b79f1169cad8a51f06b79f6ff9234427f9a90881b2f7593d0c2401a09",
-    "workspace.html": "f1bb35e86b37c1f261a3885b768a354d44a6a84c8710c454e585a81fc3f371b1",
-    "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
-    "README.txt": "83f0770fb7f269f1dd361dd6f6ea87ae1993b70b086967fd7c21e45278bb5aca"
+    "workspace.html": "a3a996a4cf954186299825cbfa35b331ac0bc5f9be005459be8650677c4b79c9"
   },
-  "notes": "Update Home Assistant Gilbert Collective to 0.4.2 first. Shared drive diagnostics, 12-photo saves on HA and phones, expandable disk rows, PC-owned internal volume indexing, local photo thumbnail cache, computer list and sync improvements. Existing inventory, indexes and settings retained."
+  "notes": "Update Home Assistant to 0.4.3 first. Computer-first desktop dashboard, expandable drives and other computers, integrated independently scrolling sidebar and print label action. Matching HA and family phone computer storage summaries. Preserves existing data and pairing. Desktop 0.4.2 required."
 }
