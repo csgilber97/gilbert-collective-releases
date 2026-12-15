@@ -268,6 +268,8 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                             c,
                             "select id,name,category,location,qr,brand,model,(select min(id) from photos where item=i.id) photo from items i order by created desc,id desc",
                         )
+                    with s.db() as c:
+                        s.attach_drive_summaries(c,items)
                     return self.send(
                         dict(items=items, categories=list(s.CATS), name=member[0])
                     )
@@ -281,7 +283,8 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                         return self.send(r[0], mime="image/jpeg")
                 if not post and path.startswith("/item/"):
                     detail = s.item_detail(path.split("/")[-1])
-                    return self.send(dict(item=detail["item"], photos=detail["photos"]))
+                    return self.send(dict(item=detail["item"], photos=detail["photos"],
+                        drive_scans=[s.drive_summary(r) for r in detail["drive_scans"]] if detail["item"]["category"]=="Hard drive" else []))
                 if post and path == "/logout":
                     with s.db() as c:
                         c.execute(

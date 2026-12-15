@@ -45,8 +45,24 @@ def init():
  network.init(db)
  family.init(db)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
+def drive_summary(report):
+ # Share only accepted inventory-level scan metadata, never paths or contents.
+ if not isinstance(report,dict): return None
+ result={k:report[k] for k in ('created','status','health','operational_status','bus','model','capacity_bytes','volume_free_bytes','volume_total_bytes') if k in report}
+ c=report.get('counts') or {}
+ result['counts']={k:c[k] for k in ('files','folders','empty_folders','photos','videos','documents','other','bytes','errors','skipped_links') if k in c}
+ return result
+def attach_drive_summaries(c,items):
+ latest={}
+ for r in c.execute("SELECT i.id,(SELECT report FROM drive_scans d WHERE d.item=i.id ORDER BY d.created DESC,d.scan_id DESC LIMIT 1) report FROM items i WHERE i.category='Hard drive'"):
+  if r['report']:
+   try: latest[r['id']]=drive_summary(json.loads(r['report']))
+   except (ValueError,TypeError): continue
+ for i in items:
+  if i['category']=='Hard drive': i['latest_scan']=latest.get(i['id'])
+ return items
 def snapshot():
- with db() as c: return {'items':rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC"),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
+ with db() as c: return {'items':attach_drive_summaries(c,rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC")),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
 def printer_ip():
  try:
   p=json.loads((ROOT/'options.json').read_text()).get('printer_ip',''); ip=ipaddress.ip_address(p)
@@ -71,8 +87,8 @@ def register(d):
   qr=('https://drive.google.com/drive/folders/'+DRIVES[n-1]) if prefix=='HD' and n<=len(DRIVES) else ident
   c.execute('INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',(ident,cat,*[vals[k] for k in FIELDS],loc,now(),qr))
   c.executemany('INSERT INTO photos(item,data) VALUES (?,?)',[(ident,b) for b in clean]); save_extra(c,ident,d); return ident
-def clean_photos(photos):
- assert isinstance(photos,list) and len(photos)<=5,'Maximum five new photos per submission.'
+def clean_photos(photos,limit=12):
+ assert isinstance(photos,list) and len(photos)<=limit,f'Maximum {limit} new photos per submission.'
  clean=[]
  for p in photos:
   raw=base64.b64decode(p,validate=True); assert len(raw)<=6_000_000,'Photo exceeds 6 MB.'
@@ -160,7 +176,7 @@ def ai_models():
  result=gemini_request('models?pageSize=100'); return [m['name'].split('/')[-1] for m in result.get('models',[]) if m.get('name','').startswith('models/gemini-') and 'generateContent' in m.get('supportedGenerationMethods',[])]
 def ai_analyze(d):
  cfg=ai_config(); assert cfg.get('key'),'Configure your Gemini key in Settings first.'
- clean=clean_photos(d.get('photos',[])); ident=d.get('id'); ids=d.get('photo_ids',[]); assert isinstance(ids,list) and len(ids)<=5,'Choose up to five photos.'
+ clean=clean_photos(d.get('photos',[]),limit=5); ident=d.get('id'); ids=d.get('photo_ids',[]); assert isinstance(ids,list) and len(ids)<=5,'Choose up to five photos.'
  if ids:
   with db() as c:
    for i in ids:

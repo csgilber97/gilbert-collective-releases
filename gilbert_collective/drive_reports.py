@@ -11,7 +11,8 @@ def import_scan(db, d, approved=False):
     if not isinstance(d,dict) or d.get("schema")!=1:
         raise ValueError("Unsupported drive report.")
     item=str(d.get("asset_id",""))
-    if not re.fullmatch(r"HD-\d{3,}",item):raise ValueError("Invalid hard drive ID.")
+    if not re.fullmatch(r"(?:HD|PC)-\d{3,}",item):raise ValueError("Invalid storage owner ID.")
+    pc_index=item.startswith("PC-")
     scan_id=str(uuid.UUID(str(d.get("scan_id",""))))
     stamp=datetime.datetime.fromisoformat(str(d["created"]).replace("Z","+00:00"))
     if stamp.tzinfo is None:raise ValueError("Report must have a time zone.")
@@ -36,17 +37,22 @@ def import_scan(db, d, approved=False):
         free=number(d.get("volume_free_bytes")); total=number(d.get("volume_total_bytes"))
         if free>total:raise ValueError("Invalid volume free space.")
         report.update(volume_free_bytes=free,volume_total_bytes=total)
+    if pc_index:
+        if d.get("scan_scope")!="computer_files" or d.get("scanned_on_pc")!=item or not re.fullmatch("[A-Z]",str(d.get("volume_letter",""))):
+            raise ValueError("Computer index must identify its original workstation and volume.")
+        report.update(scan_scope="computer_files",scanned_on_pc=item,volume_letter=d["volume_letter"])
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
         row=c.execute("SELECT category,serial FROM items WHERE id=?",(item,)).fetchone()
-        if not row or row["category"]!="Hard drive":raise ValueError("Select an existing hard drive.")
+        if not row or row["category"]!=("Computer" if pc_index else "Hard drive"):raise ValueError("Select an existing registered storage owner.")
         old=(row["serial"] or "").strip()
         new=report["serial"]
         unknown={"","unknown","n/a","na","none"}
-        if not approved and old.casefold() not in unknown and new.casefold() not in unknown and old.casefold()!=new.casefold():
+        if not pc_index and not approved and old.casefold() not in unknown and new.casefold() not in unknown and old.casefold()!=new.casefold():
             raise ValueError("Hardware serial does not match the inventory record. Verify the drive first.")
         report["identity"]="serial matched" if old.casefold() not in unknown and old.casefold()==new.casefold() else "user-confirmed ID; serial not verified"
-        if approved: report["identity"]="physical identity confirmed by paired desktop; original sticker serial preserved"
+        if pc_index: report["identity"]="computer-owned volume; not a separate HD asset"
+        elif approved: report["identity"]="physical identity confirmed by paired desktop; original sticker serial preserved"
         existing=c.execute("SELECT report FROM drive_scans WHERE scan_id=?",(scan_id,)).fetchone()
         encoded=json.dumps(report,sort_keys=True)
         if existing:

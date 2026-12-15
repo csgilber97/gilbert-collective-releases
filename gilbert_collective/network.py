@@ -117,6 +117,13 @@ def dispatch(db, action, d):
                 raise ValueError("Scan summary differs from accepted report")
             if report.get("scanned_on_pc", pc) != pc:
                 raise ValueError("Send catalog from original workstation")
+            if expected["asset_id"].startswith("PC-") and (
+                expected["asset_id"] != pc
+                or report.get("scan_scope") != "computer_files"
+                or report.get("volume_letter") != expected.get("volume_letter")
+                or report.get("scanned_on_pc") != pc
+            ):
+                raise ValueError("Computer catalog must match its accepted workstation and volume")
             if not meta:
                 c.execute(
                     "insert into catalogs(sid,pc,report) values (?,?,?)",

@@ -1,4 +1,4 @@
-# Gilbert Collective 0.4.0
+# Gilbert Collective 0.4.2
 
 ## Existing installation
 
@@ -6,7 +6,7 @@ Keep an HA backup before upgrading. Use the existing add-on, not a second invent
 
 ## Windows
 
-Update the HA app first. Use Check for updates in the managed desktop or install the 0.4.0 Windows package. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
+Update the HA app to 0.4.2 first. Use Check for updates in the managed desktop (0.4.0 or 0.4.1). Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
 
 Use only a private restricted SMB share with encryption and trusted accounts. A signature verifies messages and does not hide metadata from users of the share. Workspace access gives inventory and approved file path access. Existing completed catalogs are included. Never expose SMB or add-on ports to the internet. Leave sync off on computers that should not receive indexes. Allow space on HA and each PC for all historical catalogs.
 
@@ -23,3 +23,7 @@ Open the displayed HTTPS address on the same LAN, optionally add it to the home 
 ## Home Assistant entities
 
 With an HA Supervisor MQTT service and MQTT integration with discovery enabled, turn on mqtt_entities in the app configuration and restart. Search Devices for Gilbert Collective. The sensor topics contain aggregate counts, drive and scan IDs, never media or indexed paths. Inventory photos counts pictures attached to items. Scanning and Waiting for next drive are binary sensors. For phone notifications, use Last scan changing to a new scan ID as the automation trigger, ignore startup and unavailable transitions, and choose the desired Companion App notification target. Use Waiting for next drive as a status indicator. Do not unplug until Windows says the device is safe to remove.
+
+## 0.4.2: computer storage and photos
+
+Internal computer volumes can be indexed under the registered workstation PC ID. The index excludes standard system folders, user AppData, and Collective data. File names and paths are shared with paired Windows workstations, not the phone listener. Do not index unstable disks. Removable drives still use verified HD IDs. Photo thumbnails are generated locally for supported Windows image formats when the source drive identity and indexed file metadata match; offline thumbnails remain in the local cache (256 MiB JPEG-data budget). Unverified or ambiguous source identities are not decoded. The phone and HA inventory show accepted scan statistics and support up to 12 new inventory photographs per save, independent of the five-photo AI limit.

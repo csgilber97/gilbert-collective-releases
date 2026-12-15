@@ -1,3 +1,11 @@
+# 0.4.2
+
+- Shared inventory drive diagnostics on HA and family phone.
+- Twelve inventory photos per save; multi-select and review on phones.
+- Collapsible Windows disk rows, workstation-owned internal volume indexes, visible computer roster.
+- Compact Windows photo gallery with bounded local thumbnail cache.
+- Existing inventory, paired devices and saved catalogs retained. Update HA before Windows.
+
 # Changelog
 
 ## 0.4.0
