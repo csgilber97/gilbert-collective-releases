@@ -1,14 +1,9 @@
 {
   "schema": 1,
-  "version": "0.4.0",
-  "base": null,
+  "version": "0.4.1",
+  "base": "0.4.0",
   "files": {
-    "Gilbert_Collective.py": "2b3cf404bd8ead3accea7f5f7431e016a33c5490135a593c243308016405fd38",
-    "drive_engine.py": "51b18c10cbdb9c4f94d1c809e60ebee18c2bdfbe3ebdfe9c2145c75faed9cae5",
-    "sync_client.py": "d1616f5b79f1169cad8a51f06b79f6ff9234427f9a90881b2f7593d0c2401a09",
-    "workspace.html": "45d256b47d65b206e1c5feaf315d4a7dcc59e530a4a9a7df3ff1939d9f60f9cf",
-    "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
-    "README.txt": "83f0770fb7f269f1dd361dd6f6ea87ae1993b70b086967fd7c21e45278bb5aca"
+    "workspace.html": "72e798a63bdc295e750bf90e4e3277a12db0dd7f09bd6e15b73663c9781d65ff"
   },
-  "notes": "Update Home Assistant to 0.4.0 first. Enable sync only on trusted computers. This update shares approved file path metadata and offline indexes through the paired HA workspace. No source file contents are transferred. Register each computer in Inventory and verify its PC ID. Allow disk space for local copies. Close other desktop instances."
+  "notes": "Desktop drive diagnostics and Inventory display update. View existing scan counts, reported health, capacity, free space, detected model and serial, photos, scan history and catalog links. Keeps existing catalogs and settings. No Home Assistant update needed. Requires Desktop 0.4.0."
 }
