@@ -1,0 +1,25 @@
+# Gilbert Collective 0.4.0
+
+## Existing installation
+
+Keep an HA backup before upgrading. Use the existing add-on, not a second inventory. The first launch keeps a verified pre-0.4.0 SQLite copy in add-on data. The existing Home Assistant camera, label and printing UI remains under authenticated ingress. Portable inventory exports include items, photos, moves and drive summaries. They exclude paired devices, desktop paths, sessions and credentials. Import still requires a blank inventory and a file up to 64 MiB. Keep full HA backups as well.
+
+## Windows
+
+Update the HA app first. Use Check for updates in the managed desktop or install the 0.4.0 Windows package. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
+
+Use only a private restricted SMB share with encryption and trusted accounts. A signature verifies messages and does not hide metadata from users of the share. Workspace access gives inventory and approved file path access. Existing completed catalogs are included. Never expose SMB or add-on ports to the internet. Leave sync off on computers that should not receive indexes. Allow space on HA and each PC for all historical catalogs.
+
+Check both PCs appear in Computers. Last seen is based on acknowledged check-ins. A report receipt and full catalog publication are separate. Let the clients run through another cycle and check the catalog count, then verify a known path in File Explorer with its original drive disconnected. Originals stay local. If a replaced PC reports a pairing collision, disable sync on the old PC before clearing its assignment in HA Settings. A scan completion chime asks you to review errors and safely eject. Verify each replacement drive label before starting the next scan.
+
+## Family phones without HA accounts
+
+The separate phone listener is off by default. No purchased domain or hosted service is required. Reserve a private LAN IPv4 address for HA. In the add-on Configuration set family_host to that address without a scheme, map 8443/tcp to 8443 under Network, save and restart. Do not forward this port on the router.
+
+In the authenticated HA sidebar open Gilbert Collective → Settings → Family & computers → Show devices. Download the local trust certificate through this authenticated page only. Transfer it securely to the phone and trust it for this app's HTTPS address. On iPhone, install the profile and enable full trust in Settings → General → About → Certificate Trust Settings. On Android use the device certificate settings for a CA certificate if allowed. Do not bypass certificate warnings. The local signing key is discarded after issuing the server certificate. Server certificates last one year. A changed address or expired certificate requires a fresh trust setup. Remove old trust profiles once retired.
+
+Open the displayed HTTPS address on the same LAN, optionally add it to the home screen, then create a code for each device and enter it there. Invites expire in ten minutes and work once. Pairings last 30 days. Use distinct device names. Reissuing a code replaces the previous pairing. Revoke lost devices in HA. Paired family members can view and edit all household items and photos. They cannot print, use AI settings or access file indexes through this listener. Camera access and QR scans use the phone's image picker. The phone needs a connection to save. A private VPN can provide LAN access if separately configured.
+
+## Home Assistant entities
+
+With an HA Supervisor MQTT service and MQTT integration with discovery enabled, turn on mqtt_entities in the app configuration and restart. Search Devices for Gilbert Collective. The sensor topics contain aggregate counts, drive and scan IDs, never media or indexed paths. Inventory photos counts pictures attached to items. Scanning and Waiting for next drive are binary sensors. For phone notifications, use Last scan changing to a new scan ID as the automation trigger, ignore startup and unavailable transitions, and choose the desired Companion App notification target. Use Waiting for next drive as a status indicator. Do not unplug until Windows says the device is safe to remove.

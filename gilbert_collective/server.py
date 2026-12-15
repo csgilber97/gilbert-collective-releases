@@ -3,8 +3,9 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
-import qrcode
-from migration import import_backup, MAX_BACKUP
+import qrcode, network, family, entities, sys
+FAMILY_URL=""; FAMILY_CA=None; FAMILY_ERROR=""
+from migration import import_backup, MAX_BACKUP, TABLES
 from drive_reports import init_scans, import_scan
 from hd_label import draw_hd
 from sync_server import setup as sync_setup, loop as sync_loop
@@ -41,6 +42,8 @@ def init():
   CREATE TABLE IF NOT EXISTS ai_usage(day TEXT PRIMARY KEY,calls INTEGER DEFAULT 0,input_tokens INTEGER DEFAULT 0,output_tokens INTEGER DEFAULT 0);
   UPDATE jobs SET state='review',detail='Interrupted during printing; check physical output before retrying.' WHERE state='sending';''')
  init_scans(db)
+ network.init(db)
+ family.init(db)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
 def snapshot():
  with db() as c: return {'items':rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC"),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
@@ -56,10 +59,15 @@ def register(d):
  clean=clean_photos(d.get('photos',[]))
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
+  if '_family' in d:
+   device,rid=d['_family']
+   existing=c.execute('select item from family_writes where request=? and device=?',(rid,device)).fetchone()
+   if existing:return existing[0]
   if loc: assert c.execute("SELECT 1 FROM items WHERE id=? AND category IN ('Location','Storage tote')",(loc,)).fetchone(),'Invalid location.'
   if vals['serial'] and vals['serial'].casefold() not in ('na','n/a','none','unknown'):
    old=c.execute('SELECT id FROM items WHERE lower(trim(serial))=lower(?)',(vals['serial'],)).fetchone(); assert not old,'Serial number already registered: '+(old['id'] if old else '')
   prefix=CATS[cat]; ids=c.execute('SELECT id FROM items WHERE id LIKE ?',(prefix+'-%',)).fetchall(); n=max([int(x[0].split('-')[-1]) for x in ids]+[0])+1; ident=f'{prefix}-{n:03d}'
+  if '_family' in d:c.execute('insert into family_writes values(?,?,?)',(rid,ident,device))
   qr=('https://drive.google.com/drive/folders/'+DRIVES[n-1]) if prefix=='HD' and n<=len(DRIVES) else ident
   c.execute('INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',(ident,cat,*[vals[k] for k in FIELDS],loc,now(),qr))
   c.executemany('INSERT INTO photos(item,data) VALUES (?,?)',[(ident,b) for b in clean]); save_extra(c,ident,d); return ident
@@ -94,7 +102,8 @@ def save_extra(c,ident,d):
 def item_detail(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,e.updated FROM items i LEFT JOIN item_extra e ON e.item=i.id WHERE i.id=?",(ident,)).fetchone(); assert r,'Item not found.'
-  return {'item':dict(r),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC LIMIT 25',(ident,))]}
+  rev=c.execute('select n from revisions where item=?',(ident,)).fetchone()
+  return {'item':dict(r,revision=rev[0] if rev else 0),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC LIMIT 25',(ident,))]}
 
 def edit(d):
  ident=d.get('id'); clean=clean_photos(d.get('photos',[])); remove=d.get('remove_photos',[])
@@ -103,6 +112,13 @@ def edit(d):
  vals['name']=vals['name'] or vals['model']; loc=d.get('location') or None
  with db() as c:
   c.execute('BEGIN IMMEDIATE'); old=c.execute('SELECT * FROM items WHERE id=?',(ident,)).fetchone(); assert old,'Item not found.'
+  if '_family' in d:
+   device,rid=d['_family']
+   existing=c.execute('select item from family_writes where request=? and device=?',(rid,device)).fetchone()
+   if existing:return existing[0]
+   c.execute('insert into family_writes values(?,?,?)',(rid,ident,device))
+  rev=c.execute('select n from revisions where item=?',(ident,)).fetchone()
+  if 'revision' in d and d['revision']!=(rev[0] if rev else 0):raise ValueError('Another device changed this item. Reopen it before saving.')
   if vals['serial'] and vals['serial'].casefold() not in ('na','n/a','none','unknown'):
    dup=c.execute('SELECT id FROM items WHERE id!=? AND lower(trim(serial))=lower(?)',(ident,vals['serial'])).fetchone(); assert not dup,'Serial number already registered: '+(dup['id'] if dup else '')
   p=loc; seen={ident}
@@ -273,6 +289,7 @@ def worker():
   except Exception as e: print('Queue error:',str(e),flush=True)
 
 def workspace_dispatch(action,d):
+ if action in ('heartbeat','catalog_start','catalog_read','catalog_write'):return network.dispatch(db,action,d)
  if action=='inventory':
   s=snapshot(); return {'items':s['items'],'categories':list(CATS),'jobs':s['jobs']}
  if action=='item': return item_detail(d.get('id'))
@@ -298,6 +315,13 @@ def workspace_dispatch(action,d):
   return result
  raise ValueError('Unsupported workspace operation.')
 
+def export_inventory(path):
+ # Keep downloadable inventory compatible with migration and exclude sessions and indexed paths.
+ with db() as c:
+  c.execute('ATTACH DATABASE ? AS inventory_export',(str(path),))
+  c.execute('BEGIN')
+  for table in TABLES:
+   c.execute(f'CREATE TABLE inventory_export.{table} AS SELECT * FROM main.{table}')
 class Handler(BaseHTTPRequestHandler):
  def respond(self,status,data,kind='application/json',extra=None):
   self.send_response(status); self.send_header('Content-Type',kind); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Referrer-Policy','no-referrer'); self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'");
@@ -312,6 +336,7 @@ class Handler(BaseHTTPRequestHandler):
   path=unquote(urlsplit(self.path).path)
   try:
    if path=='/': return self.respond(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
+   if path=='/api/family-cert' and FAMILY_CA:return self.respond(200,FAMILY_CA.read_bytes(),'application/pkix-cert',{'Content-Disposition':'attachment; filename="Gilbert-Family.cer"'})
    if path=='/api/state': return self.js(snapshot())
    if path=='/api/workspace-pairing': return self.js({'key':WORKSPACE_KEY,'error':WORKSPACE_ERROR})
    if path=='/api/desktop-pairing': return self.js({'key':SYNC_KEY,'ready':bool(SYNC_KEY),'error':SYNC_ERROR,'folder':'share/gilbert_collective_sync'})
@@ -322,9 +347,8 @@ class Handler(BaseHTTPRequestHandler):
     if r:return self.respond(200,r[0],'image/jpeg')
    if path=='/api/backup':
     with tempfile.TemporaryDirectory() as td:
-     p=Path(td)/'collective.sqlite3'; dest=sqlite3.connect(p)
-     with db() as c: c.backup(dest)
-     dest.close(); return self.respond(200,p.read_bytes(),'application/vnd.sqlite3',{'Content-Disposition':'attachment; filename="gilbert-collective.sqlite3"'})
+     p=Path(td)/'collective.sqlite3'; export_inventory(p)
+     return self.respond(200,p.read_bytes(),'application/vnd.sqlite3',{'Content-Disposition':'attachment; filename="gilbert-collective.sqlite3"'})
    self.js({'error':'Not found'},404)
   except Exception as e: self.js({'error':str(e)},400)
  def do_POST(self):
@@ -336,6 +360,7 @@ class Handler(BaseHTTPRequestHandler):
     if not 0<n<=MAX_BACKUP: return self.js({'error':'Choose a backup no larger than 64 MiB.'},400)
     return self.js({'counts':import_backup(db,self.rfile,n)})
    assert 0<n<=42_000_000,'Request too large.'; d=json.loads(self.rfile.read(n))
+   if path=='/api/family':return self.js(dict(family.admin(db,d),url=FAMILY_URL,error_detail=FAMILY_ERROR))
    if path=='/api/import-drive-scan': return self.js(import_scan(db,d))
    if path=='/api/register': return self.js({'id':register(d)})
    if path=='/api/edit': return self.js({'id':edit(d)})
@@ -359,10 +384,10 @@ class Handler(BaseHTTPRequestHandler):
     return self.js({'ok':True})
    self.js({'error':'Not found'},404)
   except Exception as e: self.js({'error':str(e)},400)
-def pre_release_backup():
+def pre_release_backup(version='0.3.1'):
  # Keep a durable, owner-only backup on the existing app volume before any schema work.
  if not DB.exists(): return
- dest=ROOT/'pre-0.3.1.sqlite3'
+ dest=ROOT/('pre-'+version+'.sqlite3')
  if dest.exists():
   with sqlite3.connect(dest) as c:
    if c.execute('PRAGMA quick_check').fetchall()!=[('ok',)]: raise RuntimeError('Existing pre-update inventory backup failed integrity check.')
@@ -388,8 +413,16 @@ def pre_release_backup():
  finally:
   if tmp.exists():tmp.unlink()
 if __name__=='__main__':
- pre_release_backup()
+ pre_release_backup('0.4.0')
  init()
+ options=json.loads((ROOT/'options.json').read_text()) if (ROOT/'options.json').exists() else {}
+ host=options.get('family_host','').strip()
+ if host:
+  try:
+   srv,FAMILY_CA=family.listener(sys.modules[__name__],host)
+   FAMILY_URL='https://'+host+':8443/'
+  except Exception as e:FAMILY_ERROR=str(e)[:120];print('Family listener unavailable:',type(e).__name__,flush=True)
+ if options.get('mqtt_entities'):threading.Thread(target=entities.run,args=(db,),daemon=True).start()
  try:
   SYNC_KEY=sync_setup(ROOT,SYNC_SHARE); threading.Thread(target=sync_loop,args=(SYNC_SHARE,SYNC_KEY,lambda d:import_scan(db,d)),daemon=True).start()
  except Exception as e: SYNC_ERROR=str(e); print('Desktop sync unavailable:',SYNC_ERROR,flush=True)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Register connected Windows computers and synchronize approved file metadata for offline search. Allow storage for catalog copies and restrict the Samba share.
+- Add optional private HTTPS family inventory, camera picker, QR lookup and revocable device pairing. No public domain required.
+- Add optional MQTT discovery for HA dashboards and automations. Preserve existing HA ingress and camera workflows.
+- Preserve a pre-upgrade backup. See the Documentation tab for setup.
+
 ## 0.3.1
 
 - Enable the matching Windows workspace bridge through the existing authenticated Samba connection. Use a separate workspace key; the scan-only key remains unchanged. No new network listener.

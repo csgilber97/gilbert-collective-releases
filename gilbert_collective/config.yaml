@@ -1,5 +1,5 @@
 name: The Gilbert Collective
-version: '0.3.1'
+version: '0.4.0'
 slug: gilbert_collective
 description: Private family inventory and label studio
 arch: [amd64, aarch64]
@@ -11,10 +11,20 @@ ingress_port: 8099
 panel_icon: mdi:home-variant-outline
 panel_title: Gilbert Collective
 panel_admin: true
+ports:
+  8443/tcp: null
+ports_description:
+  8443/tcp: Optional family HTTPS (LAN only)
+services:
+  - mqtt:want
 options:
+  family_host: ''
+  mqtt_entities: false
   printer_ip: ''
   left_margin_mm: 3
 schema:
+  family_host: str?
+  mqtt_entities: bool?
   printer_ip: str
   left_margin_mm: int(0,5)
 
