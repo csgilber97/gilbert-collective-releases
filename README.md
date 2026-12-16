@@ -1,7 +1,7 @@
 # The Gilbert Collective — stable release
 
-## 0.4.4
+## 0.4.5
 
-Install or update the existing Home Assistant add-on first, then use Check for updates on each existing managed Windows desktop. Reopen the paired phone workspace. Keep a backup before upgrading. Do not uninstall or reset inventory, keys or saved catalogs. See the add-on Documentation tab for configuration and security guidance.
+Back up the existing inventory. Update the Home Assistant app first, then Check for updates on each Windows desktop. Reopen the paired phone workspace. Install official Smartmontools separately for SMART diagnostics. Existing pairing and catalogs are retained. No new network ports. See Documentation for thumbnail library limits and hardware validation requirements.
 
-Application code and generic artwork only. No live inventory, private inventory photos, databases, credentials or backups are included. Keep the LAN and Samba share private. See the changelog for release scope and hardware validation limitations.
+Application code only; no live inventory, private photos, credentials or backups are included.

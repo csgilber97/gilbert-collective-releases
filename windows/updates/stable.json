@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.4.4",
+  "version": "0.4.5",
   "base": null,
   "files": {
-    "Gilbert_Collective.py": "39a391289ecf5c6a3b71cc0104a67964558ea93b000e1f1fe17b2c0abb66a51d",
-    "drive_engine.py": "03828ecb51c5516e5829b2bef7bbd1c0ac27beacb45a3bdb305a91f68a888e26",
+    "Gilbert_Collective.py": "d80b36f5f20f2a4f328a2071caa1163c8bb8705d073855ff402925eacad5c132",
+    "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
     "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "665e0b425d16c4e6ff8a25dc2e280a3e526a7b9f9b0786a70146bceed4037a17",
+    "workspace.html": "b0522f72c580e363af35e232d8190b76f744c28f1df05bf5a073caf754182dc7",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
-    "README.txt": "ded062fb2fbf2bf977188f99cc41ba334d4ff3f4357e178a4a7c5b45aa220e11"
+    "README.txt": "193a61d449a6d2946993487bb6dca68d0e424b8523472d4ed82722e2c787489b"
   },
-  "notes": "Update HA first. Shared phone workspace, archive dashboard and progress, automatic drive detection, safe eject, sync improvements and label safeguards. Preserves pairing and catalogs. Physical serial conflicts still require review."
+  "notes": "Update HA first. Central thumbnail library, compact inventory previews, early safe eject, SMART diagnostics (requires Smartmontools). Existing catalogs and pairing preserved."
 }
