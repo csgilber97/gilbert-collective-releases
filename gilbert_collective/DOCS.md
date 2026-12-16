@@ -1,4 +1,4 @@
-# Gilbert Collective 0.4.4
+# Gilbert Collective 0.4.5
 
 ## Existing installation
 
@@ -6,7 +6,7 @@ Keep an HA backup before upgrading. Use the existing add-on, not a second invent
 
 ## Windows
 
-Update the HA app to 0.4.4 first. Use Check for updates in the existing managed Windows desktop. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
+Update the HA app to 0.4.5 first. Use Check for updates in the existing managed Windows desktop. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
 
 Use only a private restricted SMB share with encryption and trusted accounts. A signature verifies messages and does not hide metadata from users of the share. Workspace access gives inventory and approved file path access. Existing completed catalogs are included. Never expose SMB or add-on ports to the internet. Leave sync off on computers that should not receive indexes. Allow space on HA and each PC for all historical catalogs.
 
@@ -31,3 +31,7 @@ Windows places the current computer first with expandable connected disks and sa
 ## Drive Stats Central
 
 Totals use the latest accepted scanned volume per registered drive. Unmeasured space is unknown; duplicates across physical drives count separately. Safely Eject requires accepted and published reports and a verified external disk. Do not unplug until Windows confirms removal. Actual serial mismatches still require physical verification.
+
+## Offline photo library and SMART diagnostics
+
+Use Generate all thumbnails on a connected, verified healthy drive from its scanning PC. Windows decodes the photos and shares small JPEG previews over the existing authenticated Samba workspace; no original files are uploaded. Keep the original drive connected until generation finishes or is stopped. The shared library lives in /share/gilbert_collective_thumbnails, outside the inventory SQLite database; protect this private share and include it in your backup strategy as needed. HA Configuration has thumbnail_limit_gb (20) and thumbnail_reserve_gb (30). Shared previews are available in Windows File Explorer while HA is reachable; iPhone/HA archive browsing is not included yet. For SMART, install official Smartmontools on Windows (https://www.smartmontools.org/), expand a disk in Drive Studio and click Read SMART. A compatible adapter and sufficient Windows permissions are required. Self-tests are optional; recover important data before testing. Recheck SMART status after a test before ejecting. File catalog publication may continue after removal when the scan report is accepted and local index is saved.

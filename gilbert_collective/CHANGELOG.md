@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.5
+
+- Windows SMART diagnostics and optional ATA self-tests via separately installed Smartmontools. Actual adapter support and administrator permissions vary.
+- Central HA thumbnail library with configurable 20 GB budget and 30 GB disk reserve, resumable desktop generation and uploads, shared preview availability indicators.
+- Compact inventory and detail-gallery previews, original photographs loaded on demand.
+- Safe eject after accepted report and verified local catalog; catalog transfers can continue after removal. Active thumbnail jobs and known SMART tests block eject.
+- Hardware and large-library performance validation still needed. Existing inventory and catalogs are preserved.
+
 ## 0.4.4
 
 - Shared paired-phone registration, QR lookup, moves and printing.

@@ -329,6 +329,10 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                     return self.send(
                         dict(items=items, categories=list(s.CATS), name=member[0], computers=computers)
                     )
+                if not post and path.startswith("/api/photo-thumb/"):
+                    with s.db() as c:
+                        r=c.execute("SELECT data FROM photos WHERE id=?",(int(path.split("/")[-1]),)).fetchone()
+                    if r:return self.send(s.inventory_thumb(r[0]),mime="image/jpeg")
                 if not post and (path.startswith("/photo/") or path.startswith("/api/photo/")):
                     with s.db() as c:
                         r = c.execute(

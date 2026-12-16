@@ -1,5 +1,5 @@
 name: The Gilbert Collective
-version: '0.4.4'
+version: '0.4.5'
 slug: gilbert_collective
 description: Private family inventory and label studio
 arch: [amd64, aarch64]
@@ -22,11 +22,15 @@ options:
   mqtt_entities: false
   printer_ip: ''
   left_margin_mm: 3
+  thumbnail_limit_gb: 20
+  thumbnail_reserve_gb: 30
 schema:
   family_host: str?
   mqtt_entities: bool?
   printer_ip: str
   left_margin_mm: int(0,5)
+  thumbnail_limit_gb: int(1,1000)
+  thumbnail_reserve_gb: int(10,1000)
 
 map:
   - share:rw

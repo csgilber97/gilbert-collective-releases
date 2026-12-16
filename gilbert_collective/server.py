@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
-import qrcode, network, family, entities, sys
+import qrcode, network, family, entities, sys, thumbnails
 FAMILY_URL=""; FAMILY_CA=None; FAMILY_ERROR=""
 from migration import import_backup, MAX_BACKUP, TABLES
 from drive_reports import init_scans, import_scan
@@ -45,18 +45,19 @@ def init():
  network.init(db)
  family.init(db)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
-def drive_summary(report):
+def drive_summary(report,private=False):
  # Share only accepted inventory-level scan metadata, never paths or contents.
  if not isinstance(report,dict): return None
  result={k:report[k] for k in ('created','status','health','operational_status','bus','model','capacity_bytes','volume_free_bytes','volume_total_bytes') if k in report}
+ if private and 'scan_id' in report:result['scan_id']=report['scan_id']
  c=report.get('counts') or {}
  result['counts']={k:c[k] for k in ('files','folders','empty_folders','photos','videos','documents','other','bytes','errors','skipped_links') if k in c}
  return result
-def attach_drive_summaries(c,items):
+def attach_drive_summaries(c,items,private=False):
  latest={}
  for r in c.execute("SELECT i.id,(SELECT report FROM drive_scans d WHERE d.item=i.id ORDER BY d.created DESC,d.scan_id DESC LIMIT 1) report FROM items i WHERE i.category='Hard drive'"):
   if r['report']:
-   try: latest[r['id']]=drive_summary(json.loads(r['report']))
+   try: latest[r['id']]=drive_summary(json.loads(r['report']),private)
    except (ValueError,TypeError): continue
  for i in items:
   if i['category']=='Hard drive': i['latest_scan']=latest.get(i['id'])
@@ -350,11 +351,47 @@ def worker():
    with db() as c: c.execute('UPDATE jobs SET state=?,detail=? WHERE id=?',(state,detail,j['id']))
   except Exception as e: print('Queue error:',str(e),flush=True)
 
+# Compact registered-asset previews are distinct from the drive photo library.
+# Cache by content hash rather than reused SQLite photo IDs.
+from collections import OrderedDict
+_card_cache=OrderedDict()
+_card_cache_lock=threading.Lock()
+def inventory_thumb(raw):
+ key=hashlib.sha256(raw).hexdigest()
+ with _card_cache_lock:
+  if key in _card_cache:
+   _card_cache.move_to_end(key);return _card_cache[key]
+ with Image.open(io.BytesIO(raw)) as image:
+  if image.width*image.height>50000000:raise ValueError('Inventory image too large.')
+  image=ImageOps.exif_transpose(image)
+  image.thumbnail((320,320),Image.Resampling.LANCZOS)
+  out=io.BytesIO();image.convert('RGB').save(out,'JPEG',quality=78,optimize=True)
+  data=out.getvalue()
+ with _card_cache_lock:
+  _card_cache[key]=data
+  while len(_card_cache)>512:_card_cache.popitem(last=False)
+ return data
+
 def workspace_dispatch(action,d):
+ if action in ('thumbnail_stats','thumbnail_read','thumbnail_write'):
+  options=json.loads((ROOT/'options.json').read_text()) if (ROOT/'options.json').exists() else {}
+  path=(ROOT if LOCAL else SYNC_SHARE.parent/'gilbert_collective_thumbnails')/'library.sqlite3'
+  return thumbnails.dispatch(db,path,action,d,int(options.get('thumbnail_limit_gb',20))*10**9,int(options.get('thumbnail_reserve_gb',30))*10**9)
  if action in ('heartbeat','catalog_start','catalog_read','catalog_write'):return network.dispatch(db,action,d)
  if action=='inventory':
-  s=snapshot(); return {'items':s['items'],'categories':list(CATS),'jobs':s['jobs']}
+  s=snapshot()
+  with db() as c:attach_drive_summaries(c,s['items'],private=True)
+  return {'items':s['items'],'categories':list(CATS),'jobs':s['jobs']}
  if action=='item': return item_detail(d.get('id'))
+ if action=='photo_thumbs':
+  ids=d.get('ids')
+  if not isinstance(ids,list) or not 1<=len(ids)<=16 or any(type(i)!=int or i<=0 for i in ids):raise ValueError('Choose up to 16 inventory photos.')
+  with db() as c: matches=c.execute('SELECT id,data FROM photos WHERE id IN ('+','.join('?' for _ in ids)+')',ids).fetchall()
+  result={}
+  for i,raw in matches:
+   try:result[str(i)]=base64.b64encode(inventory_thumb(raw)).decode('ascii')
+   except (OSError,ValueError):continue
+  return result
  if action=='photo':
   with db() as c: r=c.execute('SELECT data FROM photos WHERE id=?',(int(d['id']),)).fetchone()
   if not r: raise ValueError('Photo not found.')
@@ -404,6 +441,9 @@ class Handler(BaseHTTPRequestHandler):
    if path=='/api/desktop-pairing': return self.js({'key':SYNC_KEY,'ready':bool(SYNC_KEY),'error':SYNC_ERROR,'folder':'share/gilbert_collective_sync'})
    if path.startswith('/api/item/'): return self.js(item_detail(path.rsplit('/',1)[1]))
    if path.startswith('/api/label/'): return self.respond(200,label(path.rsplit('/',1)[1]),'image/png')
+   if path.startswith('/api/photo-thumb/'):
+    with db() as c: r=c.execute('SELECT data FROM photos WHERE id=?',(int(path.rsplit('/',1)[1]),)).fetchone()
+    if r:return self.respond(200,inventory_thumb(r[0]),'image/jpeg')
    if path.startswith('/api/photo/'):
     with db() as c: r=c.execute('SELECT data FROM photos WHERE id=?',(int(path.rsplit('/',1)[1]),)).fetchone()
     if r:return self.respond(200,r[0],'image/jpeg')
