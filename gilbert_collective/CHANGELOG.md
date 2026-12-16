@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4
+
+- Shared paired-phone registration, QR lookup, moves and printing.
+- Windows Drive Stats Central and Overview archive progress, measured storage, indexed counts and sortable drive diagnostics.
+- Automatic drive detection and guarded safe eject; Windows may decline removal.
+- Shared scan-summary refresh, resumable catalog transfers, stale-label protection and file-type icons.
+- Preserves inventory, pairing and catalogs. Physical USB, printer and iPhone hardware testing pending; genuine serial conflicts still require review.
+
 ## 0.4.3
 
 - Computer-centered desktop layout, compact expandable other computers, and separate live versus saved storage.

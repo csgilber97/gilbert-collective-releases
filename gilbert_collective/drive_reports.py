@@ -45,6 +45,14 @@ def import_scan(db, d, approved=False):
         c.execute("BEGIN IMMEDIATE")
         row=c.execute("SELECT category,serial FROM items WHERE id=?",(item,)).fetchone()
         if not row or row["category"]!=("Computer" if pc_index else "Hard drive"):raise ValueError("Select an existing registered storage owner.")
+        # A retry of an already accepted scan is idempotent, including a scan
+        # accepted by physical identity review. Do not recalculate its identity.
+        existing=c.execute("SELECT report FROM drive_scans WHERE scan_id=?",(scan_id,)).fetchone()
+        if existing:
+            prior=json.loads(existing[0])
+            if {k:v for k,v in prior.items() if k!="identity"}!=report:
+                raise ValueError("Scan ID already exists with different data.")
+            return prior
         old=(row["serial"] or "").strip()
         new=report["serial"]
         unknown={"","unknown","n/a","na","none"}
@@ -53,10 +61,6 @@ def import_scan(db, d, approved=False):
         report["identity"]="serial matched" if old.casefold() not in unknown and old.casefold()==new.casefold() else "user-confirmed ID; serial not verified"
         if pc_index: report["identity"]="computer-owned volume; not a separate HD asset"
         elif approved: report["identity"]="physical identity confirmed by paired desktop; original sticker serial preserved"
-        existing=c.execute("SELECT report FROM drive_scans WHERE scan_id=?",(scan_id,)).fetchone()
         encoded=json.dumps(report,sort_keys=True)
-        if existing:
-            if existing[0]!=encoded:raise ValueError("Scan ID already exists with different data.")
-            return report
         c.execute("INSERT INTO drive_scans VALUES (?,?,?,?)",(scan_id,item,stamp,encoded))
     return report

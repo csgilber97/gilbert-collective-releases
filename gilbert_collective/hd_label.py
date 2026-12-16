@@ -54,9 +54,22 @@ def draw_hd(item, report, width, height=320):
     for i,(title,key) in enumerate([('PHOTOS','photos'),('VIDEOS','videos'),('DOCS','documents')]):
         x=16+(width-32)*i//3; r=16+(width-32)*(i+1)//3
         if i: d.line((x,201,x,265),fill='black',width=2)
-        line(title,x+4,199,r-4,224,20)
+        # Monochrome vector icons, legible at 360 dpi on 24 mm tape.
+        ix=x+10; iy=204
+        if key=='photos':
+            d.rounded_rectangle((ix,iy+3,ix+28,iy+22),radius=3,outline='black',width=2)
+            d.rectangle((ix+7,iy,ix+18,iy+4),fill='black')
+            d.ellipse((ix+9,iy+6,ix+20,iy+17),outline='black',width=2)
+        elif key=='videos':
+            d.rounded_rectangle((ix,iy+3,ix+19,iy+21),radius=3,outline='black',width=2)
+            d.polygon([(ix+19,iy+8),(ix+28,iy+3),(ix+28,iy+21),(ix+19,iy+16)],fill='black')
+        else:
+            d.polygon([(ix+4,iy),(ix+19,iy),(ix+26,iy+7),(ix+26,iy+24),(ix+4,iy+24)],outline='black',width=2)
+            d.line((ix+19,iy,ix+19,iy+7,ix+26,iy+7),fill='black',width=2)
+            for yy in (11,16,20):d.line((ix+8,iy+yy,ix+21,iy+yy),fill='black',width=2)
+        line(title,x+42,199,r-4,229,20)
         n=counts.get(key); value='—' if n is None else f'{n:,}'+('+' if partial else '')
-        line(value,x+4,222,r-4,268,35)
+        line(value,x+4,230,r-4,268,35)
     d.rounded_rectangle((16,276,width-17,303),radius=5,fill='black')
     status=('LAST SCAN: '+report['created'][:10]+' · '+('PARTIAL' if partial else 'ONE VOLUME')) if report.get('created') else 'NOT SCANNED'
     line(interface(item.get('specs',''))+' · '+status,20,276,width-21,303,18,True)

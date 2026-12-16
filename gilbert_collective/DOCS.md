@@ -1,4 +1,4 @@
-# Gilbert Collective 0.4.3
+# Gilbert Collective 0.4.4
 
 ## Existing installation
 
@@ -6,7 +6,7 @@ Keep an HA backup before upgrading. Use the existing add-on, not a second invent
 
 ## Windows
 
-Update the HA app to 0.4.3 first. Use Check for updates in the existing managed Windows desktop. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
+Update the HA app to 0.4.4 first. Use Check for updates in the existing managed Windows desktop. Close other copies. Back up DesktopPreview first. In HA register one Computer per workstation. In each Windows Settings page select its own PC ID, authenticated Samba sync folder, workspace and scan pairing keys, then enable sync. Retain existing keys when already paired.
 
 Use only a private restricted SMB share with encryption and trusted accounts. A signature verifies messages and does not hide metadata from users of the share. Workspace access gives inventory and approved file path access. Existing completed catalogs are included. Never expose SMB or add-on ports to the internet. Leave sync off on computers that should not receive indexes. Allow space on HA and each PC for all historical catalogs.
 
@@ -18,7 +18,7 @@ The separate phone listener is off by default. No purchased domain or hosted ser
 
 In the authenticated HA sidebar open Gilbert Collective → Settings → Family & computers → Show devices. Download the local trust certificate through this authenticated page only. Transfer it securely to the phone and trust it for this app's HTTPS address. On iPhone, install the profile and enable full trust in Settings → General → About → Certificate Trust Settings. On Android use the device certificate settings for a CA certificate if allowed. Do not bypass certificate warnings. The local signing key is discarded after issuing the server certificate. Server certificates last one year. A changed address or expired certificate requires a fresh trust setup. Remove old trust profiles once retired.
 
-Open the displayed HTTPS address on the same LAN, optionally add it to the home screen, then create a code for each device and enter it there. Invites expire in ten minutes and work once. Pairings last 30 days. Use distinct device names. Reissuing a code replaces the previous pairing. Revoke lost devices in HA. Paired family members can view and edit all household items and photos. They cannot print, use AI settings or access file indexes through this listener. Camera access and QR scans use the phone's image picker. The phone needs a connection to save. A private VPN can provide LAN access if separately configured.
+Open the displayed HTTPS address on the same LAN, optionally add it to the home screen, then create a code for each device and enter it there. Invites expire in ten minutes and work once. Pairings last 30 days. Use distinct device names. Reissuing a code replaces the previous pairing. Revoke lost devices in HA. Paired family members can view and edit all household items and photos. Paired phones can use scoped inventory, move, registration, label and printing actions. Administrator settings and indexed paths remain restricted. Camera access and QR scans use the phone's image picker. The phone needs a connection to save. A private VPN can provide LAN access if separately configured.
 
 ## Home Assistant entities
 
@@ -27,3 +27,7 @@ With an HA Supervisor MQTT service and MQTT integration with discovery enabled, 
 ## Computers and storage
 
 Windows places the current computer first with expandable connected disks and saved catalogs; other computers are collapsed. The HA and paired phone Computers views show accepted scan statistics and last confirmed PC check-ins. External HD reports appear under their original scanning PC when their signed catalog has been published. They may not be physically connected now. Use the Windows app for physical indexing and file browsing. Phones do not receive file paths or file thumbnail contents. Existing inventory photos support twelve new photos per save. Windows and HA can print the existing drive label; family phones retain their restricted access. The updater is integrated into the desktop sidebar; short windows scroll the sidebar independently.
+
+## Drive Stats Central
+
+Totals use the latest accepted scanned volume per registered drive. Unmeasured space is unknown; duplicates across physical drives count separately. Safely Eject requires accepted and published reports and a verified external disk. Do not unplug until Windows confirms removal. Actual serial mismatches still require physical verification.

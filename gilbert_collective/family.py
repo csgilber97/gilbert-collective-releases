@@ -1,10 +1,10 @@
-"""Dedicated TLS inventory surface. No HA credentials, print, AI, paths or settings."""
+"""Paired TLS inventory workspace. No HA credentials, file catalogs or administration."""
 
 import base64, hashlib, json, re, secrets, ssl, threading, time, ipaddress, datetime, os
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 from network import peers
 
 
@@ -17,6 +17,7 @@ def init(db):
         c.executescript("""
   CREATE TABLE IF NOT EXISTS family_devices(name text primary key,invite text,expires real,session text,until real);
   CREATE TABLE IF NOT EXISTS family_writes(request text primary key,item text,device text);
+  CREATE TABLE IF NOT EXISTS family_actions(device text, request text, action text, result text, primary key(device,request));
   CREATE TABLE IF NOT EXISTS revisions(item text primary key,n integer);
   CREATE TRIGGER IF NOT EXISTS gc_item_change AFTER UPDATE ON items BEGIN
     INSERT INTO revisions VALUES(new.id,1) ON CONFLICT(item) DO UPDATE SET n=n+1;
@@ -193,7 +194,6 @@ def listener(s, host, bind="0.0.0.0", port=8443):
             try:
                 path = urlsplit(self.path).path
                 static = {
-                    "/": ("family.html", "text/html; charset=utf-8"),
                     "/family.js": ("family.js", "text/javascript"),
                     "/manifest.webmanifest": (
                         "manifest.webmanifest",
@@ -216,7 +216,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                     ):
                         return self.send({}, 403)
                     size = int(self.headers.get("Content-Length", 0))
-                    if not 0 < size <= 9000000:
+                    if not 0 < size <= (42000000 if path in ("/api/register", "/api/edit", "/api/analyze") else 9000000):
                         return self.send({}, 413)
                     data = json.loads(self.rfile.read(size))
                 if post and path == "/join":
@@ -243,9 +243,64 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                         "select name from family_devices where session=? and until>?",
                         (token, time.time()),
                     ).fetchone()
+                if not post and path == "/":
+                    if not member:
+                        return self.send(Path(__file__).with_name("family.html").read_bytes(), mime="text/html; charset=utf-8")
+                    html=Path(__file__).with_name("index.html").read_text(encoding="utf-8")
+                    html=html.replace("<body>",'<body data-family="1">',1).replace("</head>",'<link rel="manifest" href="/manifest.webmanifest"></head>',1)
+                    html=html.split("<script>",1)[0]+'<script src="/workspace.js"></script></body></html>'
+                    return self.send(html.encode(),mime="text/html; charset=utf-8")
                 if not member:
                     return self.send(dict(error="Pair this device"), 401)
-                if post and path == "/qr":
+                if not post and path == "/workspace.js":
+                    html=Path(__file__).with_name("index.html").read_text(encoding="utf-8")
+                    return self.send(html.split("<script>",1)[1].rsplit("</script>",1)[0].encode(),mime="text/javascript; charset=utf-8")
+                if not post and path == "/api/state":
+                    state=s.snapshot()
+                    # Keep server configuration, printer IP, and driver error detail private.
+                    return self.send({k:state[k] for k in ("items","computers","moves","dismissed_jobs")} | {
+                        "jobs":[{k:j[k] for k in ("id","item","state","created")} for j in state["jobs"]],
+                        "printer":bool(state["printer"]),"ai":{"configured":bool(state["ai"]["configured"])}
+                    })
+                if not post and path.startswith("/api/item/"):
+                    detail=s.item_detail(unquote(path.rsplit("/",1)[1]))
+                    detail["drive_scans"]=[s.drive_summary(r) for r in detail["drive_scans"]]
+                    return self.send(detail)
+                if not post and path.startswith("/api/label/"):
+                    return self.send(s.label(unquote(path.rsplit("/",1)[1])),mime="image/png")
+                if post and path in ("/api/register","/api/edit"):
+                    import uuid
+                    allowed=(*s.FIELDS,"id","category","location","photos","revision","summary","specs","keywords","objects","remove_photos")
+                    d={k:data[k] for k in allowed if k in data}
+                    d["_family"]=(member[0],str(uuid.UUID(data["request"])))
+                    if path=="/api/edit":
+                        if type(d.get("revision")) is not int:raise ValueError("Reload item first")
+                        return self.send(dict(id=s.edit(d)))
+                    return self.send(dict(id=s.register(d)))
+                if post and path == "/api/analyze":
+                    return self.send(s.ai_analyze({k:data[k] for k in ("photos","id","photo_ids","category") if k in data}))
+                if post and path in ("/api/move","/api/print"):
+                    import uuid
+                    request=str(uuid.UUID(data["request"]))
+                    d={k:data[k] for k in ("item","destination") if k in data}
+                    d["_family"]=(member[0],request)
+                    if path=="/api/move":
+                        s.move(d)
+                        return self.send(dict(ok=True))
+                    return self.send(dict(job=s.queue(d.get("item"),d["_family"])))
+                if post and path in ("/api/retry","/api/dismiss","/api/dismiss-reviewed"):
+                    # Same reviewed-job controls as HA; never change sending or sent jobs.
+                    with s.db() as c:
+                        if path=="/api/dismiss-reviewed":
+                            ids=data["jobs"]
+                            if not isinstance(ids,list) or not 0<len(ids)<=100:raise ValueError("Choose reviewed jobs")
+                            cur=c.execute("UPDATE jobs SET state='dismissed' WHERE state='review' AND id IN ("+','.join('?' for _ in ids)+")",tuple(int(i) for i in ids))
+                        else:
+                            state="queued" if path=="/api/retry" else "dismissed"
+                            cur=c.execute("UPDATE jobs SET state=?,detail='' WHERE id=? AND state='review'",(state,int(data["job"])))
+                            if not cur.rowcount:raise ValueError("Job not awaiting review")
+                    return self.send(dict(ok=True))
+                if post and path in ("/qr","/api/qr"):
                     import zxingcpp, io
                     from PIL import Image
 
@@ -274,7 +329,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                     return self.send(
                         dict(items=items, categories=list(s.CATS), name=member[0], computers=computers)
                     )
-                if not post and path.startswith("/photo/"):
+                if not post and (path.startswith("/photo/") or path.startswith("/api/photo/")):
                     with s.db() as c:
                         r = c.execute(
                             "select data from photos where id=?",

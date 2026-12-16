@@ -110,7 +110,7 @@ async function addInventoryPhotos(files){
 el('photo').onchange=e=>addInventoryPhotos(e.target.files);
 el('library').onchange=e=>addInventoryPhotos(e.target.files);
 el('clearPending').onclick=()=>{if(saving)return;photoVersion++;pendingPhotos=[];renderPendingPhotos()};
-el('join').onsubmit=run(async()=>{await api('join',{code:el('code').value});el('code').value='';await home()});
+el('join').onsubmit=run(async()=>{await api('join',{code:el('code').value});el('code').value='';location.replace('/')});
 el('logout').onclick=run(async()=>{await api('logout',{});location.reload()});
 el('search').oninput=()=>{limit=40;draw()};el('more').onclick=()=>{limit+=40;draw()};
 el('add').onclick=run(()=>edit());el('cancel').onclick=run(async()=>{if(saving)return;if((pendingPhotos.length||photoBusy)&&!confirm('Discard unsaved photographs?'))return;photoVersion++;pendingPhotos=[];renderPendingPhotos();await home()});

@@ -143,7 +143,7 @@ def item_detail(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,e.updated FROM items i LEFT JOIN item_extra e ON e.item=i.id WHERE i.id=?",(ident,)).fetchone(); assert r,'Item not found.'
   rev=c.execute('select n from revisions where item=?',(ident,)).fetchone()
-  return {'item':dict(r,revision=rev[0] if rev else 0),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC LIMIT 25',(ident,))]}
+  return {'item':dict(r,revision=rev[0] if rev else 0),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 25',(ident,))]}
 
 def edit(d):
  ident=d.get('id'); clean=clean_photos(d.get('photos',[])); remove=d.get('remove_photos',[])
@@ -223,12 +223,21 @@ def ai_analyze(d):
 def move(d):
  item=d.get('item'); dest=d.get('destination') or None
  with db() as c:
-  c.execute('BEGIN IMMEDIATE'); old=c.execute('SELECT location FROM items WHERE id=?',(item,)).fetchone(); assert old,'Item not found.'
+  c.execute('BEGIN IMMEDIATE')
+  family_id=d.get('_family')
+  if family_id:
+   prior=c.execute("SELECT action,result FROM family_actions WHERE device=? AND request=?",family_id).fetchone()
+   if prior:
+    assert prior['action']=='move' and prior['result']==json.dumps([item,dest]),'Request already used for another operation.'
+    return
+  old=c.execute('SELECT location FROM items WHERE id=?',(item,)).fetchone(); assert old,'Item not found.'
   p=dest; seen={item}
   while p:
    assert p not in seen,'A location cannot contain itself.'; seen.add(p)
    rec=c.execute('SELECT location,category FROM items WHERE id=?',(p,)).fetchone(); assert rec and rec['category'] in ('Location','Storage tote'),'Invalid destination.'; p=rec['location']
-  c.execute('UPDATE items SET location=? WHERE id=?',(dest,item)); c.execute('INSERT INTO moves(item,old,new,created) VALUES (?,?,?,?)',(item,old['location'],dest,now()))
+  if old['location']!=dest:
+   c.execute('UPDATE items SET location=? WHERE id=?',(dest,item)); c.execute('INSERT INTO moves(item,old,new,created) VALUES (?,?,?,?)',(item,old['location'],dest,now()))
+  if family_id:c.execute("INSERT INTO family_actions VALUES (?,?,?,?)",(*family_id,'move',json.dumps([item,dest])))
 def label_margin():
  try: return max(0,min(5,int(json.loads((ROOT/'options.json').read_text()).get('left_margin_mm',3))))
  except (OSError,ValueError,TypeError): return 3
@@ -307,10 +316,23 @@ def label(ident):
   line(loc,x,264,right,300,26,True,False,15)
  canvas=Image.new('RGB',(total_width,height),'white'); canvas.paste(img,(left_pad,0))
  out=io.BytesIO(); canvas.save(out,'PNG'); return out.getvalue()
-def queue(ident):
+def queue(ident,family_id=None,scan_id=''):
  with db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  if family_id:
+   prior=c.execute("SELECT action,result FROM family_actions WHERE device=? AND request=?",family_id).fetchone()
+   if prior:
+    assert prior['action']=='print','Request already used for another operation.'
+    original,job=json.loads(prior['result']); assert original==ident,'Request already used for another item.'
+    return job
+   assert c.execute("SELECT COUNT(*) FROM jobs WHERE state IN ('queued','sending')").fetchone()[0]<50,'Print queue is full. Wait for pending labels.'
   assert c.execute('SELECT 1 FROM items WHERE id=?',(ident,)).fetchone(),'Unknown item.'
-  return c.execute("INSERT INTO jobs(item,state,created,detail) VALUES (?,'queued',?,'')",(ident,now())).lastrowid
+  if scan_id:
+   latest=c.execute("SELECT scan_id FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 1",(ident,)).fetchone()
+   assert latest and latest[0]==scan_id,'Latest scan not accepted by HA yet. Synchronize or review the scan before printing.'
+  job=c.execute("INSERT INTO jobs(item,state,created,detail) VALUES (?,'queued',?,'')",(ident,now())).lastrowid
+  if family_id:c.execute("INSERT INTO family_actions VALUES (?,?,?,?)",(*family_id,'print',json.dumps([ident,job])))
+  return job
 def worker():
  while True:
   time.sleep(5); ip=printer_ip()
@@ -338,7 +360,7 @@ def workspace_dispatch(action,d):
   if not r: raise ValueError('Photo not found.')
   return base64.b64encode(r[0]).decode('ascii')
  if action=='label': return base64.b64encode(label(d.get('id'))).decode('ascii')
- if action=='print': return {'job':queue(d.get('id'))}
+ if action=='print': return {'job':queue(d.get('id'),scan_id=d.get('scan_id',''))}
  if action=='register': return {'id':register(d)}
  if action=='edit': return {'id':edit(d)}
  if action=='analyze': return ai_analyze(d)
@@ -407,6 +429,13 @@ class Handler(BaseHTTPRequestHandler):
    if path=='/api/ai-settings': return self.js(ai_save(d))
    if path=='/api/ai-test': return self.js({'models':ai_models()})
    if path=='/api/analyze': return self.js(ai_analyze(d))
+   if path=='/api/qr':
+    import zxingcpp
+    with Image.open(io.BytesIO(base64.b64decode(d['image'],validate=True))) as im:
+     assert im.width*im.height<=8000000,'Use a smaller image.'
+     code=zxingcpp.read_barcode(im.convert('RGB'),formats=zxingcpp.BarcodeFormat.QRCode)
+     assert code,'No QR code detected. Try again closer to the label.'
+     return self.js({'code':code.text.strip()})
    if path=='/api/move': move(d); return self.js({'ok':True})
    if path=='/api/print': return self.js({'job':queue(d.get('item'))})
    if path=='/api/dismiss':
