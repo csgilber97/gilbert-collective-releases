@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.4.6",
+  "version": "0.4.7",
   "base": null,
   "files": {
     "Gilbert_Collective.py": "81f318af1c0724726654ccc3a185e34a664661900063866ef980a4b461fb00e3",
     "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
     "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "d53b651015e8b0412d29a2463818d741bf4acd5aab56a501691a631f70d13599",
+    "workspace.html": "a50cc15ecbb2a9bf872d2b1b3f71745078b1c6b457c4fff8cc514d9b69f3bcc2",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
-    "README.txt": "861a3be37cc97d6f9850689d24d37b7ac7b28d62b6269642e15b11554d68701d"
+    "README.txt": "dbb60f67addd926c92f53c5eb27f1e78ddb9c46e0652f2de1b84e5c5881748ce"
   },
-  "notes": "Update HA to 0.4.6 first. Fast cached inventory details and photos; bulk label reprints; new QR and continuous phone barcode/location scanner. Existing catalogs and pairing preserved."
+  "notes": "Windows photo viewer arrows, photo number, and left/right keyboard navigation. HA stays at 0.4.6. Existing inventory photo cache and data retained."
 }
