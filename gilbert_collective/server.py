@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
-import qrcode, network, family, entities, sys, thumbnails
+import qrcode, network, family, entities, sys, thumbnails, inventory_upgrade as IU
 FAMILY_URL=""; FAMILY_CA=None; FAMILY_ERROR=""
 from migration import import_backup, MAX_BACKUP, TABLES
 from drive_reports import init_scans, import_scan
@@ -44,6 +44,7 @@ def init():
  init_scans(db)
  network.init(db)
  family.init(db)
+ with db() as c: IU.init(c)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
 def drive_summary(report,private=False):
  # Share only accepted inventory-level scan metadata, never paths or contents.
@@ -87,7 +88,7 @@ def computer_summaries(c):
  for pc in computers.values():pc['volumes'].sort(key=lambda v:(v['asset_id']!=pc['id'],v['asset_id'],v['volume_letter']))
  return list(computers.values())
 def snapshot():
- with db() as c: return {'items':attach_drive_summaries(c,rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC")),'computers':computer_summaries(c),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
+ with db() as c: return {'items':IU.enrich(c,attach_drive_summaries(c,rows(c,"SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,(SELECT MIN(id) FROM photos p WHERE p.item=i.id) photo,(SELECT COUNT(*) FROM photos p WHERE p.item=i.id) photo_count FROM items i LEFT JOIN item_extra e ON e.item=i.id ORDER BY i.created DESC,i.id DESC"))),'computers':computer_summaries(c),'moves':rows(c,'SELECT * FROM moves ORDER BY id DESC LIMIT 30'),'jobs':rows(c,"SELECT * FROM jobs WHERE state!='dismissed' ORDER BY id DESC LIMIT 100"),'dismissed_jobs':c.execute("SELECT COUNT(*) FROM jobs WHERE state='dismissed'").fetchone()[0],'printer':printer_ip(),'csrf':CSRF,'ai':ai_status()}
 def printer_ip():
  try:
   p=json.loads((ROOT/'options.json').read_text()).get('printer_ip',''); ip=ipaddress.ip_address(p)
@@ -144,7 +145,7 @@ def item_detail(ident):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.summary,'') summary,coalesce(e.specs,'') specs,coalesce(e.keywords,'') keywords,coalesce(e.objects,'[]') objects,e.updated FROM items i LEFT JOIN item_extra e ON e.item=i.id WHERE i.id=?",(ident,)).fetchone(); assert r,'Item not found.'
   rev=c.execute('select n from revisions where item=?',(ident,)).fetchone()
-  return {'item':dict(r,revision=rev[0] if rev else 0),'photos':rows(c,'SELECT id FROM photos WHERE item=? ORDER BY id',(ident,)), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 25',(ident,))]}
+  return {'item':dict(r,revision=rev[0] if rev else 0),'photos':IU.photo_refs(c,ident), 'children':rows(c,'SELECT id,name,category FROM items WHERE location=? ORDER BY name',(ident,)), 'moves':rows(c,'SELECT * FROM moves WHERE item=? ORDER BY id DESC',(ident,)), 'drive_scans':[json.loads(x[0]) for x in c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 25',(ident,))]}
 
 def edit(d):
  ident=d.get('id'); clean=clean_photos(d.get('photos',[])); remove=d.get('remove_photos',[])
@@ -232,6 +233,7 @@ def move(d):
     assert prior['action']=='move' and prior['result']==json.dumps([item,dest]),'Request already used for another operation.'
     return
   old=c.execute('SELECT location FROM items WHERE id=?',(item,)).fetchone(); assert old,'Item not found.'
+  if 'expected' in d and old['location'] not in (d['expected'] or None,dest):raise ValueError('Location changed on another device; review before moving.')
   p=dest; seen={item}
   while p:
    assert p not in seen,'A location cannot contain itself.'; seen.add(p)
@@ -242,30 +244,35 @@ def move(d):
 def label_margin():
  try: return max(0,min(5,int(json.loads((ROOT/'options.json').read_text()).get('left_margin_mm',3))))
  except (OSError,ValueError,TypeError): return 3
-def label(ident):
+def label(ident,with_fingerprint=False):
  with db() as c:
   r=c.execute("SELECT i.*,coalesce(e.specs,'') specs,coalesce(e.summary,'') summary,coalesce(e.objects,'[]') objects,coalesce(l.name,'') location_name FROM items i LEFT JOIN item_extra e ON e.item=i.id LEFT JOIN items l ON l.id=i.location WHERE i.id=?",(ident,)).fetchone()
   latest=c.execute('SELECT report FROM drive_scans WHERE item=? ORDER BY created DESC,scan_id DESC LIMIT 1',(ident,)).fetchone()
  assert r,'Item not found.'
+ r=dict(r); fingerprint=IU.fingerprint(r); r['qr']=IU.qr_payload(r)
  # 320 printable dots on 24 mm tape at 360 dpi. Reserve feed/cut allowance.
  # Keep the known-working print command; actual cut length needs measurement.
  cat=r['category']; tote=cat=='Storage tote'; compact=cat in ('Hard drive','Tool / equipment','Networking','Household item')
- total_width,height=(1450 if tote else 690 if compact else 1200),320
+ total_width,height=(1450 if tote else 770 if compact else 1240),320
+ # Extend tape horizontally rather than making content text tiny.
+ if tote:
+  measure=ImageDraw.Draw(Image.new('RGB',(1,1)))
+  total_width=max(total_width,min(2400,int(measure.textlength(IU.contents(r),font=ImageFont.truetype('DejaVuSans-Bold.ttf',47)))+375))
  left_pad=round(label_margin()*360/25.4); right_pad=14; width=total_width-left_pad-right_pad
  if cat=='Hard drive':
-  total_width=850; width=total_width-left_pad-right_pad
+  total_width=1010; width=total_width-left_pad-right_pad
   img=draw_hd(dict(r),json.loads(latest[0]) if latest else None,width,height)
   canvas=Image.new('RGB',(total_width,height),'white'); canvas.paste(img,(left_pad,0))
-  out=io.BytesIO(); canvas.save(out,'PNG'); return out.getvalue()
+  out=io.BytesIO(); canvas.save(out,'PNG'); return (out.getvalue(),fingerprint) if with_fingerprint else out.getvalue()
  img=Image.new('RGB',(width,height),'white'); draw=ImageDraw.Draw(img)
  draw.rounded_rectangle((6,6,width-7,height-7),radius=16,outline='black',width=5)
  qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4,mask_pattern=0); qr.add_data(r['qr']); qr.make(fit=True)
  # Keep the QR bitmap, including its white quiet zone, inside the border.
- q=qr.make_image().convert('RGB'); factor=244//q.width
+ q=qr.make_image().convert('RGB'); factor=284//q.width
  if factor<1: raise ValueError('QR payload too large for label.')
  q=q.resize((q.width*factor,q.height*factor),Image.Resampling.NEAREST)
- img.paste(q,(16+(244-q.width)//2,(height-q.height)//2))
- x=278; right=width-17
+ img.paste(q,(16+(284-q.width)//2,(height-q.height)//2))
+ x=310; right=width-17
  def clean(s): return ' '.join(str(s or '').split())
  def fit(s,size,available,bold=True,minimum=15):
   s=clean(s); face='DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf'
@@ -283,7 +290,7 @@ def label(ident):
  # Consistent family header, large permanent ID, strong dividers and border.
  draw.rounded_rectangle((x,17,right,54),radius=5,fill='black')
  line('THE GILBERT COLLECTIVE',x+5,17,right-5,54,25,True,True,13)
- loc=clean(r['location_name']) or clean(r['location']) or ('Storage location' if cat=='Location' else 'Location not set')
+ loc='Storage location' if cat=='Location' else 'Scan for current location'
  if cat=='Hard drive':
   # Capacity uses its own flexible-width badge. Interface comes from saved specs,
   # not a guess about the model. Ambiguous/absent specs are marked unknown.
@@ -309,14 +316,14 @@ def label(ident):
   line(r['name'],x,124,right,203,68 if tote else 54,True,False,22)
   if tote:
    objects=normalize_objects(r['objects']); contents=' • '.join(o['name'] for o in objects) or clean(r['contents']) or clean(r['summary']) or 'Contents not entered'
-   line(contents,x,205,right,257,40,True,False,21)
+   line(contents,x,205,right,257,47,True,False,40)
   else:
    desc=' · '.join(v for v in (clean(r['brand']),clean(r['model']),clean(r['capacity'])) if v)
-   if desc: line(desc,x,205,right,257,33,True,False,17)
+   if desc: line(desc,x,205,right,257,40,True,False,26)
   draw.line((x,260,right,260),fill='black',width=3)
   line(loc,x,264,right,300,26,True,False,15)
  canvas=Image.new('RGB',(total_width,height),'white'); canvas.paste(img,(left_pad,0))
- out=io.BytesIO(); canvas.save(out,'PNG'); return out.getvalue()
+ out=io.BytesIO(); canvas.save(out,'PNG'); return (out.getvalue(),fingerprint) if with_fingerprint else out.getvalue()
 def queue(ident,family_id=None,scan_id=''):
  with db() as c:
   c.execute('BEGIN IMMEDIATE')
@@ -334,6 +341,30 @@ def queue(ident,family_id=None,scan_id=''):
   job=c.execute("INSERT INTO jobs(item,state,created,detail) VALUES (?,'queued',?,'')",(ident,now())).lastrowid
   if family_id:c.execute("INSERT INTO family_actions VALUES (?,?,?,?)",(*family_id,'print',json.dumps([ident,job])))
   return job
+def queue_bulk(d):
+ ids=d.get('items')
+ if not isinstance(ids,list) or not 1<=len(ids)<=200 or any(not isinstance(i,str) for i in ids):raise ValueError('Select 1–200 inventory items.')
+ ids=list(dict.fromkeys(ids)); family_id=d.get('_family')
+ with db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  if family_id:
+   prior=c.execute('SELECT action,result FROM family_actions WHERE device=? AND request=?',family_id).fetchone()
+   if prior:
+    action,result=prior
+    if action!='bulk_print':raise ValueError('Request already used.')
+    data=json.loads(result)
+    if data['items']!=ids:raise ValueError('Different items for prior request.')
+    return data
+  active={r[0] for r in c.execute("SELECT item FROM jobs WHERE state IN ('queued','sending')")}
+  for ident in ids:
+   if not c.execute('SELECT 1 FROM items WHERE id=?',(ident,)).fetchone():raise ValueError('Unknown item: '+ident)
+  pending=[i for i in ids if i not in active]
+  if c.execute("SELECT count(*) FROM jobs WHERE state IN ('queued','sending')").fetchone()[0]+len(pending)>250:raise ValueError('Wait for the printer queue to drain.')
+  jobs=[c.execute("INSERT INTO jobs(item,state,created,detail) VALUES (?,'queued',?,'Bulk reprint')",(i,now())).lastrowid for i in pending]
+  result=dict(items=ids,jobs=jobs,skipped=len(ids)-len(pending))
+  if family_id:c.execute('INSERT INTO family_actions VALUES (?,?,?,?)',(*family_id,'bulk_print',json.dumps(result)))
+  return result
+
 def worker():
  while True:
   time.sleep(5); ip=printer_ip()
@@ -345,10 +376,12 @@ def worker():
     c.execute("UPDATE jobs SET state='sending' WHERE id=?",(j['id'],))
    try:
     with tempfile.TemporaryDirectory() as td:
-     p=Path(td)/'label.png'; p.write_bytes(label(j['item'])); r=subprocess.run(['ptouch','--image',str(p),'--host',ip,'--printer','P950NW','--tape-width','24','--full-cut'],capture_output=True,text=True,timeout=45)
+     p=Path(td)/'label.png'; artwork,fingerprint=label(j['item'],True); p.write_bytes(artwork); r=subprocess.run(['ptouch','--image',str(p),'--host',ip,'--printer','P950NW','--tape-width','24','--full-cut'],capture_output=True,text=True,timeout=45)
      state='sent' if r.returncode==0 else 'review'; detail='Driver returned success; verify physical label.' if state=='sent' else (r.stderr or r.stdout or 'Driver failed')[-500:]
    except Exception as e: state='review'; detail=str(e)[:500]
-   with db() as c: c.execute('UPDATE jobs SET state=?,detail=? WHERE id=?',(state,detail,j['id']))
+   with db() as c:
+    c.execute('UPDATE jobs SET state=?,detail=? WHERE id=?',(state,detail,j['id']))
+    if state=='sent':c.execute('INSERT OR REPLACE INTO gc_label_sent VALUES (?,?,?)',(j['id'],j['item'],fingerprint))
   except Exception as e: print('Queue error:',str(e),flush=True)
 
 # Compact registered-asset previews are distinct from the drive photo library.
@@ -383,6 +416,27 @@ def workspace_dispatch(action,d):
   with db() as c:attach_drive_summaries(c,s['items'],private=True)
   return {'items':s['items'],'categories':list(CATS),'jobs':s['jobs']}
  if action=='item': return item_detail(d.get('id'))
+ if action=='inventory_details':
+  ids=d.get('ids')
+  if not isinstance(ids,list) or not 1<=len(ids)<=8:raise ValueError('Choose up to eight items.')
+  result={}
+  for i in ids:
+   try:result[i]=item_detail(i)
+   except (ValueError,AssertionError):continue
+  return result
+ if action=='inventory_images':
+  refs=d.get('refs'); large=d.get('large',False)
+  if not isinstance(refs,list) or not 1<=len(refs)<=(1 if large else 16):raise ValueError('Invalid photo batch.')
+  result={}
+  with db() as c:
+   for ref in refs:
+    if type(ref.get('id'))!=int:raise ValueError('Invalid photo ID.')
+    r=c.execute('SELECT p.data FROM photos p JOIN gc_photo_tokens t ON p.id=t.id WHERE p.id=? AND t.token=?',(ref['id'],ref.get('token'))).fetchone()
+    if r:
+     try:result[ref['token']]=base64.b64encode(r[0] if large else inventory_thumb(r[0])).decode('ascii')
+     except (OSError,ValueError):continue
+  return result
+ if action=='bulk_print':return queue_bulk(d)
  if action=='photo_thumbs':
   ids=d.get('ids')
   if not isinstance(ids,list) or not 1<=len(ids)<=16 or any(type(i)!=int or i<=0 for i in ids):raise ValueError('Choose up to 16 inventory photos.')
@@ -434,6 +488,7 @@ class Handler(BaseHTTPRequestHandler):
   if not self.allowed(): return
   path=unquote(urlsplit(self.path).path)
   try:
+   if path=='/scanner-zxing.js': return self.respond(200,Path(__file__).with_name('scanner-zxing.js').read_bytes(),'text/javascript; charset=utf-8')
    if path=='/': return self.respond(200,Path(__file__).with_name('index.html').read_bytes(),'text/html; charset=utf-8')
    if path=='/api/family-cert' and FAMILY_CA:return self.respond(200,FAMILY_CA.read_bytes(),'application/pkix-cert',{'Content-Disposition':'attachment; filename="Gilbert-Family.cer"'})
    if path=='/api/state': return self.js(snapshot())
@@ -469,14 +524,11 @@ class Handler(BaseHTTPRequestHandler):
    if path=='/api/ai-settings': return self.js(ai_save(d))
    if path=='/api/ai-test': return self.js({'models':ai_models()})
    if path=='/api/analyze': return self.js(ai_analyze(d))
-   if path=='/api/qr':
-    import zxingcpp
-    with Image.open(io.BytesIO(base64.b64decode(d['image'],validate=True))) as im:
-     assert im.width*im.height<=8000000,'Use a smaller image.'
-     code=zxingcpp.read_barcode(im.convert('RGB'),formats=zxingcpp.BarcodeFormat.QRCode)
-     assert code,'No QR code detected. Try again closer to the label.'
-     return self.js({'code':code.text.strip()})
-   if path=='/api/move': move(d); return self.js({'ok':True})
+   if path=='/api/qr': return self.js(IU.decode(d))
+   if path=='/api/bulk-print': return self.js(queue_bulk(d))
+   if path=='/api/move':
+    if d.get('request'):d['_family']=('ha-owner',str(uuid.UUID(d['request'])))
+    move(d); return self.js({'ok':True})
    if path=='/api/print': return self.js({'job':queue(d.get('item'))})
    if path=='/api/dismiss':
     with db() as c:
@@ -501,7 +553,7 @@ def pre_release_backup(version='0.3.1'):
   with sqlite3.connect(dest) as c:
    if c.execute('PRAGMA quick_check').fetchall()!=[('ok',)]: raise RuntimeError('Existing pre-update inventory backup failed integrity check.')
   return
- tmp=ROOT/('.pre-0.3.1-'+uuid.uuid4().hex+'.tmp')
+ tmp=ROOT/('.pre-'+version+'-'+uuid.uuid4().hex+'.tmp')
  try:
   fd=os.open(tmp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
   with db() as src:
@@ -522,7 +574,7 @@ def pre_release_backup(version='0.3.1'):
  finally:
   if tmp.exists():tmp.unlink()
 if __name__=='__main__':
- pre_release_backup('0.4.0')
+ pre_release_backup('0.4.6')
  init()
  options=json.loads((ROOT/'options.json').read_text()) if (ROOT/'options.json').exists() else {}
  host=options.get('family_host','').strip()

@@ -31,7 +31,7 @@ def draw_hd(item, report, width, height=320):
     line('THE GILBERT COLLECTIVE',20,16,width-21,59,29,True)
     qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4)
     qr.add_data(item['qr']); qr.make(fit=True)
-    q=qr.make_image().convert('RGB'); side=126; scale=side//q.width
+    q=qr.make_image().convert('RGB'); side=204; scale=side//q.width
     if scale<2: raise ValueError('QR payload too long for compact HD label.')
     q=q.resize((q.width*scale,q.height*scale),Image.Resampling.NEAREST)
     qrleft=width-17-side
@@ -39,7 +39,7 @@ def draw_hd(item, report, width, height=320):
     middle=16+int((qrleft-16)*.46)
     d.line((middle,70,middle,186),fill='black',width=2)
     line(item['id'],18,65,middle-4,127,48)
-    line(item['name'],18,128,middle-4,185,26)
+    line(item['name'],18,128,middle-4,185,32)
     report=report or {}; cap=item['capacity'] or storage(report.get('capacity_bytes'))
     cap=re.sub(r'(?i)(\d)\s*(gb|tb|mb|pb)\b',lambda m:m[1]+' '+m[2].upper(),cap)
     line(cap,middle+4,64,qrleft-4,110,38)
@@ -49,10 +49,10 @@ def draw_hd(item, report, width, height=320):
     d.rounded_rectangle((middle+7,149,qrleft-7,183),radius=5,fill='black')
     health=report.get('health') or 'Unknown'
     line('OS health: '+health,middle+10,149,qrleft-10,183,21,True)
-    d.line((15,194,width-16,194),fill='black',width=3)
+    d.line((15,194,qrleft-6,194),fill='black',width=3)
     counts=report.get('counts',{}); partial=report.get('status')=='partial'
     for i,(title,key) in enumerate([('PHOTOS','photos'),('VIDEOS','videos'),('DOCS','documents')]):
-        x=16+(width-32)*i//3; r=16+(width-32)*(i+1)//3
+        x=16+(qrleft-32)*i//3; r=16+(qrleft-32)*(i+1)//3
         if i: d.line((x,201,x,265),fill='black',width=2)
         # Monochrome vector icons, legible at 360 dpi on 24 mm tape.
         ix=x+10; iy=204

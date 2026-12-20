@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.6
+
+- Live barcode/QR scanner for the paired phone workspace, with local ZXing decoding, torch/zoom where supported, manual/photo fallback and feedback. Batch location mode retains its destination, queues unsent moves, records movement history and guards against duplicates and conflicting moves.
+- Human-readable QR payloads retain the permanent asset ID; existing labels and legacy links still resolve. Larger QR codes and description/contents fonts preserve the familiar label layout. Very long descriptions are abbreviated to fit printable tape.
+- Bulk label reprint by category, location and last-sent status. Location-only changes do not invalidate labels. Printer driver success still requires physical verification.
+- Windows persistent, pairing-scoped inventory thumbnail/original and detail caches; lazy visible-card loading, background prefetch and independent read-only bridge lanes. The first cache fill still requires HA. No changes to existing drive catalogs, pairing or physical disk images.
+- Actual iPhone camera, Windows WebView2 and Brother printer hardware remain to be verified. Install the HA update before the Windows update.
+
 ## 0.4.5
 
 - Windows SMART diagnostics and optional ATA self-tests via separately installed Smartmontools. Actual adapter support and administrator permissions vary.

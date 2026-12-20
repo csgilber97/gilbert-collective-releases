@@ -169,7 +169,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                 ("Referrer-Policy", "no-referrer"),
                 (
                     "Content-Security-Policy",
-                    "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:",
+                    "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:",
                 ),
             ]:
                 self.send_header(k, v)
@@ -252,6 +252,8 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                     return self.send(html.encode(),mime="text/html; charset=utf-8")
                 if not member:
                     return self.send(dict(error="Pair this device"), 401)
+                if not post and path == "/scanner-zxing.js":
+                    return self.send(Path(__file__).with_name("scanner-zxing.js").read_bytes(),mime="text/javascript; charset=utf-8")
                 if not post and path == "/workspace.js":
                     html=Path(__file__).with_name("index.html").read_text(encoding="utf-8")
                     return self.send(html.split("<script>",1)[1].rsplit("</script>",1)[0].encode(),mime="text/javascript; charset=utf-8")
@@ -260,7 +262,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                     # Keep server configuration, printer IP, and driver error detail private.
                     return self.send({k:state[k] for k in ("items","computers","moves","dismissed_jobs")} | {
                         "jobs":[{k:j[k] for k in ("id","item","state","created")} for j in state["jobs"]],
-                        "printer":bool(state["printer"]),"ai":{"configured":bool(state["ai"]["configured"])}
+                        "scanner_scope":hashlib.sha256(str(member[0]).encode()).hexdigest()[:24],"printer":bool(state["printer"]),"ai":{"configured":bool(state["ai"]["configured"])}
                     })
                 if not post and path.startswith("/api/item/"):
                     detail=s.item_detail(unquote(path.rsplit("/",1)[1]))
@@ -282,7 +284,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                 if post and path in ("/api/move","/api/print"):
                     import uuid
                     request=str(uuid.UUID(data["request"]))
-                    d={k:data[k] for k in ("item","destination") if k in data}
+                    d={k:data[k] for k in ("item","destination","expected") if k in data}
                     d["_family"]=(member[0],request)
                     if path=="/api/move":
                         s.move(d)
@@ -301,22 +303,10 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                             if not cur.rowcount:raise ValueError("Job not awaiting review")
                     return self.send(dict(ok=True))
                 if post and path in ("/qr","/api/qr"):
-                    import zxingcpp, io
-                    from PIL import Image
-
-                    with Image.open(
-                        io.BytesIO(base64.b64decode(data["image"], validate=True))
-                    ) as im:
-                        if im.width * im.height > 8000000:
-                            raise ValueError("Use a smaller image")
-                        code = zxingcpp.read_barcode(
-                            im.convert("RGB"), formats=zxingcpp.BarcodeFormat.QRCode
-                        )
-                    if not code:
-                        raise ValueError(
-                            "No QR code detected. Try again closer to the label."
-                        )
-                    return self.send(dict(code=code.text.strip()))
+                    return self.send(s.IU.decode(data))
+                if post and path == "/api/bulk-print":
+                    import uuid
+                    return self.send(s.queue_bulk(dict(items=data.get("items"),_family=(member[0],str(uuid.UUID(data["request"]))))))
                 if not post and path == "/inventory":
                     with s.db() as c:
                         items = s.rows(
