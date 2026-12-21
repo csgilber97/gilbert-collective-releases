@@ -1,5 +1,6 @@
 name: Stem Studio managed preview
 on:
+  workflow_dispatch:
   push:
     branches: [stem-preview51]
     paths:
