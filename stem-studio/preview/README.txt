@@ -95,3 +95,5 @@ Real recordings, sound devices and GPU performance vary by machine.
 Preview 5.2: Mastering waveform seek, zoom, streamed playback and sample render (10/30/60/300 seconds or selected range, max 300 seconds). Sample gain estimates full-recording loudness; full master may differ. Graphical 8-band EQ and compressor curve in Mastering. Restoration click-to-seek.
 
 Preview 5.3: Audio Downloader is first in the Qt navigation. Use Install / update engine once, paste authorized media links, then inspect or download. MP3, WAV, FLAC and M4A; optional playlist and time range. The downloader engine installs in StemStudio/Downloader, separate from PyTorch and AI models. The engine setup attempts to install a verified Deno executable locally if no supported JavaScript runtime (Deno or Node) is found; install Deno separately if the log requests one. No live third-party site is guaranteed to work.
+
+Preview 5.4: Full recording is the selected default in Audio Downloader; choose Custom time range to reveal start/end fields. Visible checkbox indicators across Qt, plus an explicit permission confirmation button.

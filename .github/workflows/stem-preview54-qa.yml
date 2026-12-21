@@ -1,0 +1,42 @@
+name: Stem Studio Preview 5.4 QA
+on:
+  push:
+    branches: [stem-preview54]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify Windows GUI, playback, audio and update
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pip install 'numpy<2' scipy soundfile librosa sounddevice Pillow 'PySide6-Essentials==6.8.3'
+          if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+          choco install ffmpeg -y --no-progress
+          if ($LASTEXITCODE) { throw 'FFmpeg installation failed' }
+          $ffmpeg = Get-ChildItem "$env:ChocolateyInstall/lib/ffmpeg/tools" -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1
+          if ($ffmpeg) { $env:Path = "$($ffmpeg.Directory.FullName);$env:Path" }
+          $env:PYTHONPATH = "$PWD/stem-studio/preview"
+          python stem-studio/qa/verify54.py
+          if ($LASTEXITCODE) { throw 'Update verification failed' }
+          python stem-studio/qa/test_mastering.py
+          if ($LASTEXITCODE) { throw 'Mastering tests failed' }
+          python stem-studio/qa/test_mastering_playback.py
+          if ($LASTEXITCODE) { throw 'Playback tests failed' }
+          python stem-studio/qa/test_mastering_ui.py
+          if ($LASTEXITCODE) { throw 'GUI tests failed' }
+          $env:STEM_TEST_DOWNLOADER = '1'
+          python stem-studio/qa/test_audio_downloader.py
+          if ($LASTEXITCODE) { throw 'Downloader tests failed' }
+          python stem-studio/qa/test_downloader_ui.py
+          if ($LASTEXITCODE) { throw 'Downloader UI tests failed' }

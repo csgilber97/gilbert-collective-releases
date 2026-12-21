@@ -29,6 +29,14 @@ QPushButton{background:#252d39;border:1px solid #344051;border-radius:5px;paddin
 QPushButton:hover{background:#334659}
 QPushButton:checked,QPushButton#primary{background:#38ce89;color:#081f19;font-weight:600}
 QPushButton:disabled{color:#87939f}
+QCheckBox,QRadioButton{spacing:8px;padding:3px}
+QCheckBox::indicator,QRadioButton::indicator{width:17px;height:17px;border:2px solid #9cb0c0;background:#192331;border-radius:3px}
+QCheckBox::indicator:checked,QRadioButton::indicator:checked{background:#38ce89;border:2px solid #a5f3ce}
+QCheckBox::indicator:hover,QRadioButton::indicator:hover{border-color:#e8edf4}
+QCheckBox::indicator:indeterminate{background:#edc464;border-color:#f9e2a5}
+QCheckBox::indicator:disabled,QRadioButton::indicator:disabled{background:#27303a;border-color:#56616b}
+QCheckBox::indicator:checked:disabled,QRadioButton::indicator:checked:disabled{background:#447d72;border-color:#889ca0}
+QRadioButton::indicator{border-radius:9px}
 QLabel#head{font-size:23px;font-weight:600}
 QLabel#tag{color:#58dfa2;font-weight:600}
 QProgressBar{background:#252d39;border:0;max-height:14px}
@@ -340,7 +348,7 @@ class Studio(QMainWindow):
         super().__init__()
         ROOT.mkdir(exist_ok=True)
         QApplication.setStyle("Fusion")
-        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.3")
+        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.4")
         self.resize(1360, 830)
         self.setStyleSheet(STYLE)
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("StemStudio.ico"))))
@@ -2553,7 +2561,7 @@ class Studio(QMainWindow):
         self.channel = combo(["Preview"])
 
         return col(
-            label("Gilbert Collective   /   Preview 5.3", "tag"),
+            label("Gilbert Collective   /   Preview 5.4", "tag"),
             "Audio runtime   •   44.1 kHz stereo editing",
             *[
                 f"{n}    {'Available' if importlib.util.find_spec(n) else 'Unavailable'}"

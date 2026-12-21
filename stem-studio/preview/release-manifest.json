@@ -1,6 +1,6 @@
 {
-  "sequence": 9,
-  "version": "Preview 5.3",
+  "sequence": 10,
+  "version": "Preview 5.4",
   "distribution": "public-program-updates",
   "channel": "preview",
   "schema": 1,
@@ -14,13 +14,13 @@
     "sounddevice",
     "PIL"
   ],
-  "notes": "Audio Downloader (first in navigation): MP3/WAV/FLAC/M4A, batch, playlist, time selection, and send to existing workspaces.",
+  "notes": "Audio Downloader: explicit Full recording / Custom time range choices, and high-contrast checkboxes throughout the Qt application.",
   "files": {
-    "studio.py": "c1a20d24c16f61d818dc312e3a82452170d4c1fecb9df8135c9ad8dfdae5f876",
+    "studio.py": "109aed43506abbcffb875ad01a995a404b24512132afafb8edcccef17fa3ecef",
     "studio_bus.py": "83ccf489672a6dc09a6a80ac8c3fee5359d096741ed482201dfdc1967335f221",
     "model_store.py": "b98465c2a0590df52d3a5d3240b4fd0c198e0a4dab132cd7878a19700a5bbd9e",
     "console_fx.py": "84873821c93c105c16d448f33d41da13ce3081d21f08778c998d7f50c1c1640a",
-    "app.py": "839b7da9681e1937ecc44cd3e8411dbe39c3a120b411bee17eba678e1606c807",
+    "app.py": "ff3820e5317a26902a445b7cbfc147adbf53f80acae1c80a2f2780a763297cf0",
     "studio_updates.py": "b4ec6f8c41eb4ae093bb4e18b955a8a55ed25aeeec2197dd4bd6ae10bb1c8dca",
     "timeline.py": "b38590d265089ff73f4b05fad0140f622674928d7ebc20dad13717f6d85b6993",
     "live_mix.py": "82a2410aab5961840a0dcab05008d93dd9baae296c49da0ff59e794327125a37",
@@ -34,7 +34,7 @@
     "mastering_graphs.py": "b146e803221777eac9bff8252edf8224588feec4aac22914a997934af7dd89c9",
     "mastering_playback.py": "1091087d91ceb299d08bc945351e40350450574f6bf3ed49b074168346b23dbf",
     "audio_downloader.py": "bdd8933ecf33557b936a2f5594d8c40e32da6f3f73aeb925ac917a0e41a84243",
-    "downloader_ui.py": "e8db946ea77b2f6f7116b28d6da5b812f920595c5b8695917fd3bfb079401735",
-    "README.txt": "157f40d6983cccb3191f8b8c476b7fbfc347d53243e665378f74137956f02440"
+    "downloader_ui.py": "ac979cb3823bb0d14f03874eb979051a40a2a7ddc806b6926584c60bfa73d0ac",
+    "README.txt": "ffdd30aa174d42eaf7de239996f065d8150a5a3af851504c726652354030f7ae"
   }
 }
