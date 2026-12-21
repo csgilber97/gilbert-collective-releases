@@ -282,12 +282,15 @@ class MasteringPage(QWidget):
     def open(self):
         self.available()
         filename=QFileDialog.getOpenFileName(self,"Open recording",str(Path.home()),"Audio ("+" ".join("*"+f for f in M.FORMATS)+")")[0]
-        if filename:
-            self.owner.stop();self.clean()
-            self.path=Path(filename);self.info=None;self.stats=None
-            self.file.setText(str(self.path));self.start.setRange(0,0);self.meta.setText("Analyzing recording…")
-            self.meters("Original");self.invalidate();self.display.set_audio(None)
-            self.analyze()
+        if filename:self.load_path(filename)
+
+    def load_path(self,filename):
+        self.available()
+        self.owner.stop();self.clean()
+        self.path=Path(filename);self.info=None;self.stats=None
+        self.file.setText(str(self.path));self.start.setRange(0,0);self.meta.setText("Analyzing recording…")
+        self.meters("Original");self.invalidate();self.display.set_audio(None)
+        self.analyze()
 
     def analyze(self):
         self.require();path=self.path

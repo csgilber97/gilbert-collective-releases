@@ -16,6 +16,7 @@ import engine as E, batch as B
 from timeline import Song, SR, rehearsal, write_new
 from live_mix import LiveMix
 from mastering_ui import MasteringPage
+from downloader_ui import DownloaderPage
 
 ROOT = Path.home() / "StemStudio"
 STYLE = """
@@ -339,7 +340,7 @@ class Studio(QMainWindow):
         super().__init__()
         ROOT.mkdir(exist_ok=True)
         QApplication.setStyle("Fusion")
-        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.2")
+        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.3")
         self.resize(1360, 830)
         self.setStyleSheet(STYLE)
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("StemStudio.ico"))))
@@ -374,6 +375,7 @@ class Studio(QMainWindow):
         self.progress.hide()
         self.cards = []
         for name, make in [
+            ("Audio Downloader", self.downloader),
             ("Dance Editor", self.dance),
             ("Mixer", self.console),
             ("AI Separation", self.separation),
@@ -404,6 +406,7 @@ class Studio(QMainWindow):
         )
         for i, icon in enumerate(
             [
+                QStyle.SP_ArrowDown,
                 QStyle.SP_MediaPlay,
                 QStyle.SP_MediaVolume,
                 QStyle.SP_FileDialogDetailedView,
@@ -446,6 +449,16 @@ class Studio(QMainWindow):
         self.timer.timeout.connect(self.tick)
         self.timer.start(45)
 
+    def downloader(self):
+        return DownloaderPage(self,ROOT)
+
+    def go(self,name):
+        items=self.nav.findItems(name,Qt.MatchExactly)
+        if items:self.nav.setCurrentItem(items[0])
+
+    def load_download_song(self,path):
+        return Song(path)
+
     def mastering(self):
         self.mastering_page = MasteringPage(self,Wave)
         return self.mastering_page
@@ -459,7 +472,7 @@ class Studio(QMainWindow):
     def switch(self, i):
         self.stop()
         self.stack.setCurrentIndex(i)
-        if i == 6:
+        if self.nav.item(i) and self.nav.item(i).text()=="Music Library":
             self.search()
 
     def stop(self):
@@ -474,7 +487,7 @@ class Studio(QMainWindow):
             raise ValueError("Wait for the active job")
         self.started = time.monotonic()
         self.busy = True
-        self.cards[0].setEnabled(False)
+        self.cards[1].setEnabled(False)
         self.progress.show()
         self.progress.setRange(0, 0)
         self.status.setText(title)
@@ -508,7 +521,7 @@ class Studio(QMainWindow):
                 )
                 continue
             self.busy = False
-            self.cards[0].setEnabled(True)
+            self.cards[1].setEnabled(True)
             self.progress.hide()
             self.status.setText("Ready")
             if task is None:
@@ -526,7 +539,7 @@ class Studio(QMainWindow):
                 if m.playing and not w.offset <= w.pos < w.offset + w.length / w.zoom:
                     w.offset = max(0, min(w.pos, w.length - w.length / w.zoom))
                 w.update()
-            if w is self.wave and self.nav.currentRow() == 0:
+            if w is self.wave and self.nav.currentItem().text() == "Dance Editor":
                 self.time.setText(clock(max(0, m.pos / SR + self.offset)))
         if self.mix.playing:
             self.mixclock.setText(clock(self.mix.pos / SR))
@@ -960,7 +973,7 @@ class Studio(QMainWindow):
 
     def loaded(self, s):
         self.stop()
-        self.nav.setCurrentRow(0)
+        self.go("Dance Editor")
         self.song = s
         self.wave.zoom = 1
         self.wave.offset = 0
@@ -1473,7 +1486,7 @@ class Studio(QMainWindow):
 
         def done(rows):
             self.tracks.extend(rows)
-            self.nav.setCurrentRow(1)
+            self.go("Mixer")
             self.rebuild()
 
         self.job("Loading tracks…", load, done)
@@ -2006,7 +2019,7 @@ class Studio(QMainWindow):
     def enqueue(self, items):
         self.pending = items
         self.qtext.setText(f"{len(items)} queued")
-        self.nav.setCurrentRow(2)
+        self.go("AI Separation")
         self.log.setPlainText("\n".join(i[3] for i in items))
 
     def queue_song(self):
@@ -2350,7 +2363,7 @@ class Studio(QMainWindow):
             self.db.executemany(
                 "insert or replace into labels values(?,?,?)", self.rows()
             )
-        self.nav.setCurrentRow(6)
+        self.go("Music Library")
 
     def build_session(self):
         if self.rows():
@@ -2388,7 +2401,7 @@ class Studio(QMainWindow):
 
     def from_library(self):
         p = self.chosen()
-        self.nav.setCurrentRow(0)
+        self.go("Dance Editor")
         self.job("Loading…", lambda: Song(p), self.loaded)
 
     def preview_path(self, p):
@@ -2430,7 +2443,7 @@ class Studio(QMainWindow):
     def restore_side(self):
         if self.capture or not self.side:
             raise ValueError("Finish recording first")
-        self.nav.setCurrentRow(4)
+        self.go("Restoration")
         self.load_raw(self.side)
 
     def photo(self):
@@ -2489,7 +2502,7 @@ class Studio(QMainWindow):
     def review_side(self):
         if not self.side or self.capture:
             raise ValueError("Finish recording first")
-        self.nav.setCurrentRow(3)
+        self.go("Live Sets")
         self.load_set(self.side)
 
     def update_check(self):
@@ -2540,7 +2553,7 @@ class Studio(QMainWindow):
         self.channel = combo(["Preview"])
 
         return col(
-            label("Gilbert Collective   /   Preview 5.2", "tag"),
+            label("Gilbert Collective   /   Preview 5.3", "tag"),
             "Audio runtime   •   44.1 kHz stereo editing",
             *[
                 f"{n}    {'Available' if importlib.util.find_spec(n) else 'Unavailable'}"

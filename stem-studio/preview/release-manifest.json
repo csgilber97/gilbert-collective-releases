@@ -1,6 +1,6 @@
 {
-  "sequence": 8,
-  "version": "Preview 5.2",
+  "sequence": 9,
+  "version": "Preview 5.3",
   "distribution": "public-program-updates",
   "channel": "preview",
   "schema": 1,
@@ -14,13 +14,13 @@
     "sounddevice",
     "PIL"
   ],
-  "notes": "Mastering: interactive 8-band EQ and compressor plots, full-length streaming playback, waveform navigation, and short sample rendering. Restoration click-to-seek.",
+  "notes": "Audio Downloader (first in navigation): MP3/WAV/FLAC/M4A, batch, playlist, time selection, and send to existing workspaces.",
   "files": {
-    "studio.py": "6745a4af801a24c8d54d6a122a51843f29c81f6dc39b12254a8db51a93a6fdf1",
+    "studio.py": "c1a20d24c16f61d818dc312e3a82452170d4c1fecb9df8135c9ad8dfdae5f876",
     "studio_bus.py": "83ccf489672a6dc09a6a80ac8c3fee5359d096741ed482201dfdc1967335f221",
     "model_store.py": "b98465c2a0590df52d3a5d3240b4fd0c198e0a4dab132cd7878a19700a5bbd9e",
     "console_fx.py": "84873821c93c105c16d448f33d41da13ce3081d21f08778c998d7f50c1c1640a",
-    "app.py": "e0c3a9c51f9ca2503debde512868d1f0a055c2ed3bdc7137a29191baca4aa6c6",
+    "app.py": "839b7da9681e1937ecc44cd3e8411dbe39c3a120b411bee17eba678e1606c807",
     "studio_updates.py": "b4ec6f8c41eb4ae093bb4e18b955a8a55ed25aeeec2197dd4bd6ae10bb1c8dca",
     "timeline.py": "b38590d265089ff73f4b05fad0140f622674928d7ebc20dad13717f6d85b6993",
     "live_mix.py": "82a2410aab5961840a0dcab05008d93dd9baae296c49da0ff59e794327125a37",
@@ -30,9 +30,11 @@
     "demucs_float.py": "eebbbbd0f552e2cee6e1e87fdb81fa0f8b7374e0476fc418e2af8c95a9e586a2",
     "tools_audio.py": "f09edad3cbeafb5dea5a6c1157d8e02c3969b6fdcb3c902486ead674fd17c076",
     "mastering.py": "141efefb4be691e4b734320723987448979034ad86da7a658e7f74dcb75f94ca",
-    "mastering_ui.py": "8d55a9d68e21b2f74cb10170ba0db708f126f7decc8e048036ca3d4adc2f32d7",
+    "mastering_ui.py": "be50c4019b43e000456447fcf3b8a2dccd0622ebd9fd5a32e525d270e33aeeab",
     "mastering_graphs.py": "b146e803221777eac9bff8252edf8224588feec4aac22914a997934af7dd89c9",
     "mastering_playback.py": "1091087d91ceb299d08bc945351e40350450574f6bf3ed49b074168346b23dbf",
-    "README.txt": "5d432205e7cb229a9a48b530a1678438b4db15383d51dcbcc5edfd9497821562"
+    "audio_downloader.py": "bdd8933ecf33557b936a2f5594d8c40e32da6f3f73aeb925ac917a0e41a84243",
+    "downloader_ui.py": "e8db946ea77b2f6f7116b28d6da5b812f920595c5b8695917fd3bfb079401735",
+    "README.txt": "157f40d6983cccb3191f8b8c476b7fbfc347d53243e665378f74137956f02440"
   }
 }
