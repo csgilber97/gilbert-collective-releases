@@ -1,0 +1,2 @@
+# Release bytes must match the SHA-256 manifest on all platforms.
+preview/** -text
