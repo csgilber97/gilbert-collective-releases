@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
     QMessageBox, QLineEdit, QSizePolicy, QInputDialog,
 )
 import mastering as M
+from mastering_playback import Player
+from mastering_graphs import ProcessorGraph
 
 
 def row(*controls):
@@ -63,9 +65,10 @@ class Display(QWidget):
 
 
 class MasteringPage(QWidget):
-    def __init__(self,owner):
+    def __init__(self,owner,wave_class):
         super().__init__()
         self.owner=owner
+        self.player=Player(); self.sample_levels=(1.,1.); self.sample=None; self.sample_cache=None; self.sample_key=None; self.source_mode='Original'; self.selection=None
         self.path=None; self.info=None; self.stats=None; self.result=None
         self.cache=None; self.rendered_settings=None
         self.controls={}; self.eq=[]; self.param=[]; self.loading=False
@@ -76,6 +79,17 @@ class MasteringPage(QWidget):
         layout.addWidget(row(self.file,self.btn("Open recording",self.open),self.btn("Analyze",self.analyze)))
         self.meta=QLabel("Choose a recording to measure its loudness.");self.meta.setObjectName("tiny")
         layout.addWidget(self.meta)
+        self.wave=wave_class(); self.wave.seek.connect(self.seek); self.wave.select.connect(self.select_range)
+        layout.addWidget(self.wave,1)
+        self.start=QDoubleSpinBox();self.start.setDecimals(1);self.start.setRange(0,0);self.start.setSingleStep(10);self.start.setSuffix(" s")
+        self.start.valueChanged.connect(self.seek)
+        self.length=QComboBox();self.length.addItems(["10 s","30 s","1 min","5 min","Selection"]);self.length.setCurrentIndex(1)
+        self.match=QCheckBox("Level-matched A/B")
+        self.loop=QCheckBox("Loop")
+        self.position=QLabel("0:00 / 0:00")
+        layout.addWidget(row(self.position,None,self.btn("−10s",lambda:self.seek(self.wave.pos-10)),self.btn("+10s",lambda:self.seek(self.wave.pos+10)),self.btn("Zoom −",lambda:self.zoom(.5)),self.btn("Zoom +",lambda:self.zoom(2)),self.btn("Fit",lambda:self.zoom(0))))
+        layout.addWidget(row("Position",self.start,"Sample",self.length,self.loop,self.match,None,self.btn("Play / pause",self.toggle),self.btn("Stop",owner.stop)))
+        layout.addWidget(row(self.btn("A Original",lambda:self.preview(False)),self.btn("B Quick preview",lambda:self.preview(True),True),self.btn("New sample",self.new_sample),self.btn("Play full master",self.play_full),None))
         stats=QGroupBox("LOUDNESS  /  BEFORE & AFTER"); g=QGridLayout(stats)
         self.values={}
         for j,name in enumerate(("","Integrated","True peak","Sample peak","RMS","Range (LRA)","Crest")):
@@ -112,23 +126,36 @@ class MasteringPage(QWidget):
             self.eq.append(slider);eqrow.addWidget(c,1)
         el.addLayout(eqrow);el.addWidget(row(None,self.btn("Flat EQ",self.flat)))
         tabs.addTab(eq,"Graphic EQ")
-        param=QWidget();pg=QGridLayout(param)
-        for j,txt in enumerate(("Band","Frequency (Hz)","Gain (dB)","Q")):pg.addWidget(QLabel(txt),0,j)
-        for i,(f,g,q) in enumerate(M.Settings().parametric,1):
-            pg.addWidget(QLabel(str(i)),i,0);widgets=[]
-            for j,(lo,hi,value,step) in enumerate(((20,20000,f,10),(-12,12,g,.5),(.2,12,q,.1)),1):
-                c=self.spin(lo,hi,value,step);pg.addWidget(c,i,j);widgets.append(c)
+        param=QWidget();pl=QVBoxLayout(param)
+        self.eq_graph=ProcessorGraph(self,"eq");pl.addWidget(self.eq_graph)
+        pl.addWidget(row(self.check("EQ enabled","eq_enabled",True),None,self.btn("Reset EQ",self.flat)))
+        pg=QGridLayout();pl.addLayout(pg);self.types=[]
+        # Two groups of four bands, so all eight remain visible.
+        for group in range(2):
+            for j,txt in enumerate(("Band","Type","Hz","dB","Q")):pg.addWidget(QLabel(txt),0,group*5+j)
+        for i,(f,g,q) in enumerate(M.Settings().parametric):
+            r=i%4+1;col=(i//4)*5
+            pg.addWidget(QLabel(str(i+1)),r,col)
+            c=QComboBox();c.addItems(M.FILTER_TYPES);c.currentTextChanged.connect(self.changed);self.types.append(c);pg.addWidget(c,r,col+1)
+            widgets=[]
+            for j,(lo,hi,value,step) in enumerate(((20,20000,f,10),(-12,12,g,.5),(.2,12,q,.1)),2):
+                c=self.spin(lo,hi,value,step);pg.addWidget(c,r,col+j);widgets.append(c)
             self.param.append(widgets)
         tabs.addTab(param,"Parametric EQ")
-        dynamics=QWidget();dg=QGridLayout(dynamics)
-        dg.addWidget(self.check("Compressor","compressor",False),0,0,1,2)
+        dynamics=QWidget();dl=QVBoxLayout(dynamics)
+        self.comp_graph=ProcessorGraph(self,"compressor");dl.addWidget(self.comp_graph)
+        dg=QGridLayout();dl.addLayout(dg)
+        dg.addWidget(self.check("Compressor enabled","compressor",False),0,0,1,2)
+        dg.addWidget(self.check("Auto makeup","auto_makeup",False),0,2,1,2)
         for i,(label,key,lo,hi,val,step) in enumerate([
             ("Threshold (dB)","threshold",-60,0,-18,1),("Ratio","ratio",1,10,2,.1),
             ("Attack (ms)","attack",1,200,20,1),("Release (ms)","release",10,2000,150,10)],1):
             self.add_num(dg,i,label,key,lo,hi,val,step)
-        self.add_num(dg,0,"Bass boost (dB)","bass",-12,12,0,.5,2)
-        self.add_num(dg,1,"Stereo width (%)","width",0,200,100,5,2)
-        self.add_num(dg,2,"Balance (L/R %)","balance",-100,100,0,5,2)
+        self.add_num(dg,1,"Knee (dB)","knee",0,18,3,.5,2)
+        self.add_num(dg,2,"Makeup (dB)","makeup",0,24,0,.5,2)
+        self.add_num(dg,3,"Bass boost (dB)","bass",-12,12,0,.5,2)
+        self.add_num(dg,4,"Stereo width (%)","width",0,200,100,5,2)
+        self.add_num(dg,5,"Balance (L/R %)","balance",-100,100,0,5,2)
         tabs.addTab(dynamics,"Dynamics & stereo")
         repair=QWidget();rg=QGridLayout(repair)
         self.add_choice(rg,0,"Hum removal (Hz)","hum",["0","50","60"])
@@ -140,12 +167,9 @@ class MasteringPage(QWidget):
         tabs.addTab(repair,"Cleanup & fades")
         self.display=Display();layout.addWidget(row("EXCERPT SPECTRUM  •  relative shape",None,"Gray: original    Green: master"))
         layout.addWidget(self.display)
-        self.start=QDoubleSpinBox();self.start.setDecimals(1);self.start.setRange(0,0);self.start.setSingleStep(10);self.start.setSuffix(" s")
-        self.match=QCheckBox("Level-matched A/B");self.match.setToolTip("Attenuates the louder excerpt for comparison only; export is unchanged.")
-        layout.addWidget(row("Preview start",self.start,self.match,None,self.btn("Original",lambda:self.preview(False)),self.btn("Master",lambda:self.preview(True),True),self.btn("Stop",owner.stop)))
         self.format=QComboBox();self.format.addItems(["WAV","MP3","FLAC","M4A"])
         self.cancel_btn=self.btn("Stop after current file",self.batch_cancel.set);self.cancel_btn.setEnabled(False)
-        layout.addWidget(row(self.btn("Render / measure",self.render_only),None,"Export",self.format,self.btn("Save mastered copy",self.export,True),self.btn("Batch master",self.batch),self.cancel_btn))
+        layout.addWidget(row(self.btn("Render full master",self.render_only),None,"Export",self.format,self.btn("Save mastered copy",self.export,True),self.btn("Batch master",self.batch),self.cancel_btn))
         self.last=self.settings()
         self.refresh_mode()
 
@@ -177,6 +201,7 @@ class MasteringPage(QWidget):
         for key,c in self.controls.items():
             data[key]=c.isChecked() if isinstance(c,QCheckBox) else c.currentText() if isinstance(c,QComboBox) else c.value()
         data["hum"]=int(data["hum"]);data["eq"]=tuple(c.value() for c in self.eq);data["parametric"]=tuple(tuple(c.value() for c in line) for line in self.param)
+        data["filter_types"]=tuple(c.currentText() for c in self.types)
         return M.Settings(**data)
 
     def refresh_mode(self):
@@ -202,7 +227,8 @@ class MasteringPage(QWidget):
             elif isinstance(c,QComboBox):c.setCurrentText(str(value))
             else:c.setValue(value)
         for c,v in zip(self.eq,s.eq):c.setValue(v)
-        for line,values in zip(self.param,s.parametric):
+        for c,v in zip(self.types,s.filter_types):c.setCurrentText(v)
+        for line,values in zip(self.param,(*s.parametric,*M.Settings().parametric[len(s.parametric):])):
             for c,v in zip(line,values):c.setValue(v)
         self.preset.setCurrentText(next((n for n,v in M.PRESETS.items() if v==s),"Custom"))
         self.loading=False;self.last=self.settings();self.invalidate();self.refresh_mode()
@@ -212,7 +238,7 @@ class MasteringPage(QWidget):
 
     def flat(self):
         from dataclasses import replace
-        self.set_settings(replace(self.settings(),eq=(0,)*10,parametric=M.Settings().parametric),True)
+        self.set_settings(replace(self.settings(),eq=(0,)*10,parametric=M.Settings().parametric,filter_types=M.Settings().filter_types),True)
 
     def undo(self):
         if self.history:
@@ -229,7 +255,7 @@ class MasteringPage(QWidget):
     def load_preset(self):
         raw=self.owner.prefs.value("mastering_custom","")
         if not raw:raise ValueError("No saved custom preset.")
-        d=json.loads(raw);d["eq"]=tuple(d["eq"]);d["parametric"]=tuple(map(tuple,d["parametric"]))
+        d=json.loads(raw);d["eq"]=tuple(d["eq"]);d["parametric"]=tuple(map(tuple,d["parametric"]));d["filter_types"]=tuple(d.get("filter_types",M.Settings().filter_types))
         self.set_settings(M.Settings(**d),True)
 
     def meters(self,name,s=None):
@@ -237,12 +263,14 @@ class MasteringPage(QWidget):
         for lab,v in zip(self.values[name],vals):lab.setText(v)
 
     def invalidate(self):
+        if self.source_mode!="Original":self.stop_playback();self.source_mode="Original"
         self.meters("Master");self.note.setText("Settings changed • render or preview to measure the new master.")
-        self.display.after=None;self.display.update()
+        self.display.after=None;self.display.update();self.eq_graph.update();self.comp_graph.update()
 
     def clean(self):
         if self.cache:self.cache.cleanup()
         self.cache=None;self.result=None;self.rendered_settings=None
+        self.clear_sample()
 
     def available(self):
         if self.owner.busy:raise ValueError("Wait for the current job to finish.")
@@ -264,9 +292,10 @@ class MasteringPage(QWidget):
     def analyze(self):
         self.require();path=self.path
         def work():
-            info=M.probe(path);return info,M.analyze(path),M.excerpt(path,0,min(15,info.duration))
+            info=M.probe(path);return info,M.analyze(path),M.excerpt(path,0,min(15,info.duration)),M.envelope(path,info)
         def done(r):
-            self.info,self.stats,a=r
+            self.info,self.stats,a,(peaks,stride)=r
+            self.wave.data=[(peaks,stride)];self.wave.length=self.info.duration;self.wave.cache_key=None;self.wave.offset=self.wave.pos=self.wave.start=self.wave.end=0.;self.wave.zoom=1;self.selection=None;self.wave.update()
             self.start.setRange(0,max(0,self.info.duration-.1))
             self.meta.setText(f"{self.info.duration/60:.2f} min  •  {self.info.rate:,} Hz  •  {self.info.channels} channel(s)")
             self.meters("Original",self.stats); self.display.set_audio(a)
@@ -295,30 +324,118 @@ class MasteringPage(QWidget):
     def render_only(self):
         self.get_render(self.settings(),lambda r:None)
 
+    def clear_sample(self):
+        self.player.stop()
+        if self.sample_cache:self.sample_cache.cleanup()
+        self.sample=self.sample_cache=self.sample_key=None
+
+    def stop_playback(self):
+        self.player.stop();self.player.ended=False
+
+    def seek(self,position):
+        if not self.info:return
+        pos=max(0,min(float(position),self.info.duration-.001))
+        playing=self.player.playing
+        self.wave.pos=pos
+        if not self.wave.offset<=pos<self.wave.offset+self.wave.length/self.wave.zoom:
+            self.wave.offset=max(0,min(pos-self.wave.length/self.wave.zoom/2,self.wave.length-self.wave.length/self.wave.zoom))
+        self.start.blockSignals(True);self.start.setValue(pos);self.start.blockSignals(False)
+        self.wave.update();self.update_position(pos)
+        if playing:
+            self.guard(lambda:self.play_at(self.source_mode,pos))
+
+    def update_position(self,pos):
+        def clock(v):
+            sec=int(max(0,v));return f"{sec//3600}:{sec//60%60:02d}:{sec%60:02d}"
+        self.position.setText(f"{clock(pos)} / {clock(self.info.duration)}")
+
+    def select_range(self,a,b):
+        self.selection=(a,b);self.length.setCurrentText("Selection");self.seek(a)
+
+    def zoom(self,factor):
+        w=self.wave
+        w.zoom=max(1,min(256,w.zoom*factor)) if factor else 1
+        w.offset=max(0,min(w.pos-w.length/w.zoom/2,w.length-w.length/w.zoom));w.update()
+
+    def bounds(self):
+        start=self.wave.pos
+        if self.length.currentText()=="Selection" and self.selection:
+            start,end=self.selection
+            return start,min(300,end-start)
+        return start,[10,30,60,300,30][self.length.currentIndex()]
+
+    def play_at(self,mode,pos):
+        self.require()
+        if not self.info:raise ValueError("Wait for analysis.")
+        offset=0.;end=self.info.duration;path=self.path;gain=1.
+        r=self.sample if mode=="Preview" else self.result if mode=="Full master" else None
+        if mode!="Original":
+            if not r:raise ValueError("Render this version first.")
+            offset=r.start;end=offset+r.duration;path=r.path
+            if not offset<=pos<end:raise ValueError("Position is outside the rendered audio. Select a new preview.")
+        looprange=(self.selection if self.loop.isChecked() and self.selection else None)
+        if mode=="Original" and self.match.isChecked() and self.sample and self.sample.start<=pos<self.sample.start+self.sample.duration:
+            end=self.sample.start+self.sample.duration
+        if looprange and looprange[0]<=pos<looprange[1]:end=min(end,looprange[1])
+        if self.match.isChecked() and self.sample and self.sample_key and self.sample_key[0]==self.settings() and self.sample.start<=pos<self.sample.start+self.sample.duration:
+            av,bv=self.sample_levels
+            if av>1e-9 and bv>1e-9:
+                gain=min(1,bv/av) if mode=="Original" else min(1,av/bv) if mode=="Preview" else 1
+        self.owner.stop();self.source_mode=mode
+        self.play_origin=offset;self.loop_origin=pos;self.play_end=end
+        self.player.play(path,pos-offset,end-offset,self.owner.monitor.device,gain)
+        self.owner.status.setText(f"{mode} • playing")
+
+    def tick(self):
+        if self.player.error:
+            self.owner.status.setText(self.player.error);self.player.error=""
+        if self.player.playing or self.player.ended:
+            pos=self.player.position+self.play_origin;self.wave.pos=pos
+            self.start.blockSignals(True);self.start.setValue(pos);self.start.blockSignals(False)
+            if not self.wave.offset<=pos<self.wave.offset+self.wave.length/self.wave.zoom:
+                self.wave.offset=max(0,min(pos,self.wave.length-self.wave.length/self.wave.zoom))
+            self.wave.update();self.update_position(pos)
+            if self.player.ended:
+                self.player.ended=False
+                if self.loop.isChecked():self.guard(lambda:self.play_at(self.source_mode,self.loop_origin))
+                else:self.player.stop();self.owner.status.setText("Playback complete")
+
+    def toggle(self):
+        if self.player.playing:self.player.stop()
+        else:self.play_at(self.source_mode,self.wave.pos)
+
+    def play_full(self):
+        if not self.valid_cache(self.settings()):raise ValueError("Use Render full master first.")
+        self.play_at("Full master",max(self.wave.pos,self.result.start))
+
+    def new_sample(self):
+        self.clear_sample();self.preview(True)
+
     def preview(self,master):
-        self.require();s=self.settings();start=self.start.value();match=self.match.isChecked();path=self.path
-        def play(r=None):
-            pos=max(0,start-(r.start if r else 0))
-            if r and pos>=r.duration:raise ValueError("Preview start is beyond the trimmed master.")
-            original_start=max(start,r.start) if r else start
-            def work():
-                a=M.excerpt(path,original_start)
-                b=M.excerpt(r.path,pos) if r else None
-                if match and b is not None:
-                    # True level-match for selected excerpt using RMS, attenuation only.
-                    n=min(len(a),len(b));av=float(np.sqrt(np.mean(a[:n]**2)));bv=float(np.sqrt(np.mean(b[:n]**2)))
-                    if av>1e-9 and bv>1e-9:
-                        if av>bv:a*=bv/av
-                        else:b*=av/bv
-                return a,b
-            def done(pair):
-                a,b=pair;self.display.set_audio(a,b)
-                if self.owner.nav.currentItem().text()=="Mastering Studio":
-                    self.owner.listen(b if master else a)
-                    self.owner.status.setText(("Master" if master else "Original")+" • up to 30 s preview"+(" • RMS matched" if match and b is not None else ""))
-            self.owner.job("Preparing audio preview…",work,done)
-        if master or match:self.get_render(s,play)
-        else:play()
+        self.require()
+        if not self.info:raise ValueError("Wait for analysis.")
+        if not master:
+            self.play_at("Original",self.wave.pos);return
+        s=self.settings();start,duration=self.bounds();path=self.path
+        key=(s,start,duration)
+        if self.sample and self.sample_key and self.sample_key[0]==s and self.sample.start<=self.wave.pos<self.sample.start+self.sample.duration:
+            self.play_at("Preview",self.wave.pos);return
+        self.owner.stop();self.clear_sample()
+        def work():
+            tmp=tempfile.TemporaryDirectory(prefix="stem-sample-")
+            try:
+                r=M.quick_preview(path,Path(tmp.name),s,self.stats,start,duration,self.info)
+                a=M.excerpt(path,start,min(15,r.duration));b=M.excerpt(r.path,0,min(15,r.duration))
+                return tmp,r,a,b
+            except Exception:tmp.cleanup();raise
+        def done(pair):
+            self.sample_cache,self.sample,a,b=pair;self.sample_key=key
+            self.sample_levels=(float(np.sqrt(np.mean(a**2))),float(np.sqrt(np.mean(b**2))))
+            self.display.set_audio(a,b)
+            self.note.setText(f"Sample only • {self.sample.duration:.1f}s • {self.sample.gain:+.1f} dB estimated gain • {self.sample.note}")
+            if self.owner.nav.currentItem().text()=="Mastering Studio":
+                self.play_at("Preview",start)
+        self.owner.job("Rendering selected sample only…",work,done)
 
     def export(self):
         self.require();s=self.settings();ext="."+self.format.currentText().lower()

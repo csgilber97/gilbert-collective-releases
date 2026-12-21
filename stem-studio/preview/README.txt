@@ -91,3 +91,5 @@ lengths is rejected. Section-based processing can change separation slightly nea
 boundaries. This update does not change drivers or install GPU packages, and the
 private GitHub release still requires downloading the update archive.
 Real recordings, sound devices and GPU performance vary by machine.
+
+Preview 5.2: Mastering waveform seek, zoom, streamed playback and sample render (10/30/60/300 seconds or selected range, max 300 seconds). Sample gain estimates full-recording loudness; full master may differ. Graphical 8-band EQ and compressor curve in Mastering. Restoration click-to-seek.

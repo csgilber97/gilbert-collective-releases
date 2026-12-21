@@ -1,6 +1,6 @@
 {
-  "sequence": 7,
-  "version": "Preview 5.1",
+  "sequence": 8,
+  "version": "Preview 5.2",
   "distribution": "public-program-updates",
   "channel": "preview",
   "schema": 1,
@@ -14,13 +14,13 @@
     "sounddevice",
     "PIL"
   ],
-  "notes": "Connects the Check for updates button to the Gilbert Collective release service. Source-only application update; your data and AI runtime stay in place.",
+  "notes": "Mastering: interactive 8-band EQ and compressor plots, full-length streaming playback, waveform navigation, and short sample rendering. Restoration click-to-seek.",
   "files": {
-    "studio.py": "0918582859fa5c8f3234fae3b56386c4205e53055c07a2523df42afe9f775ad1",
+    "studio.py": "6745a4af801a24c8d54d6a122a51843f29c81f6dc39b12254a8db51a93a6fdf1",
     "studio_bus.py": "83ccf489672a6dc09a6a80ac8c3fee5359d096741ed482201dfdc1967335f221",
     "model_store.py": "b98465c2a0590df52d3a5d3240b4fd0c198e0a4dab132cd7878a19700a5bbd9e",
     "console_fx.py": "84873821c93c105c16d448f33d41da13ce3081d21f08778c998d7f50c1c1640a",
-    "app.py": "729daa44fe130ca8cf1c298d99567954eb908e043c841dc67a88e0243d276a21",
+    "app.py": "e0c3a9c51f9ca2503debde512868d1f0a055c2ed3bdc7137a29191baca4aa6c6",
     "studio_updates.py": "b4ec6f8c41eb4ae093bb4e18b955a8a55ed25aeeec2197dd4bd6ae10bb1c8dca",
     "timeline.py": "b38590d265089ff73f4b05fad0140f622674928d7ebc20dad13717f6d85b6993",
     "live_mix.py": "82a2410aab5961840a0dcab05008d93dd9baae296c49da0ff59e794327125a37",
@@ -29,8 +29,10 @@
     "long_audio.py": "0f8a37250bfa5247e55f39d5ace7bf833d7407660f57ec01d7f542123081c2f6",
     "demucs_float.py": "eebbbbd0f552e2cee6e1e87fdb81fa0f8b7374e0476fc418e2af8c95a9e586a2",
     "tools_audio.py": "f09edad3cbeafb5dea5a6c1157d8e02c3969b6fdcb3c902486ead674fd17c076",
-    "mastering.py": "61d9cac1703ceeb17f1f74ae331e10fc17b183f0ee1a201628fea72051aec372",
-    "mastering_ui.py": "e6ae4d07266dfca870bf66f1d53859d9bc55292a9f9d3d998a3b26b972026143",
-    "README.txt": "48b22135fa1abf18ac483c5b8ac88b69e57f7e60b44a72b1a06546aa5930525b"
+    "mastering.py": "141efefb4be691e4b734320723987448979034ad86da7a658e7f74dcb75f94ca",
+    "mastering_ui.py": "8d55a9d68e21b2f74cb10170ba0db708f126f7decc8e048036ca3d4adc2f32d7",
+    "mastering_graphs.py": "b146e803221777eac9bff8252edf8224588feec4aac22914a997934af7dd89c9",
+    "mastering_playback.py": "1091087d91ceb299d08bc945351e40350450574f6bf3ed49b074168346b23dbf",
+    "README.txt": "5d432205e7cb229a9a48b530a1678438b4db15383d51dcbcc5edfd9497821562"
   }
 }

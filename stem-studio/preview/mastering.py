@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import numpy as np
 
+FILTER_TYPES = ("Bell","Low shelf","High shelf","High pass","Low pass","Notch")
 BANDS = (31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
 FORMATS = (".wav", ".mp3", ".flac", ".m4a", ".aac", ".aif", ".aiff", ".ogg", ".opus", ".wma")
 OUTPUTS = {".wav": ["-c:a", "pcm_s24le", "-rf64", "auto"],
@@ -24,13 +25,18 @@ class Settings:
     gain: float = 0
     limiter: bool = True
     eq: tuple = (0,) * 10
-    parametric: tuple = ((120, 0, .8), (1000, 0, 1), (6000, 0, .8))
+    parametric: tuple = ((40,0,.7),(100,0,.7),(250,0,1),(600,0,1),(1500,0,1),(3500,0,1),(8000,0,.7),(15000,0,.7))
+    filter_types: tuple = ("Bell",)*8
+    eq_enabled: bool = True
     bass: float = 0
     compressor: bool = False
     threshold: float = -18
     ratio: float = 2
     attack: float = 20
     release: float = 150
+    knee: float = 3
+    makeup: float = 0
+    auto_makeup: bool = False
     width: float = 100
     balance: float = 0
     hum: int = 0
@@ -132,12 +138,13 @@ def validate(s):
         raise ValueError("Unknown gain mode")
     for x,lo,hi in [(s.target,-30,-5),(s.ceiling,-6,-.1),(s.gain,-60,60),
                     (s.bass,-12,12),(s.threshold,-60,0),(s.ratio,1,10),
-                    (s.attack,1,200),(s.release,10,2000),(s.width,0,200),
+                    (s.knee,0,18),(s.makeup,0,24),(s.attack,1,200),(s.release,10,2000),(s.width,0,200),
                     (s.balance,-100,100),(s.noise,0,24),(s.fade_in,0,30),(s.fade_out,0,30)]:
         bounded(x,lo,hi)
-    if len(s.eq)!=10 or len(s.parametric)!=3 or s.hum not in (0,50,60):
+    if len(s.eq)!=10 or len(s.parametric) not in (3,8) or s.hum not in (0,50,60):
         raise ValueError("Invalid EQ or hum settings")
     for gain in s.eq: bounded(gain,-12,12)
+    if len(s.filter_types)!=8 or any(t not in FILTER_TYPES for t in s.filter_types):raise ValueError("Invalid filter type")
     for f,g,q in s.parametric:
         bounded(f,20,20000); bounded(g,-12,12); bounded(q,.2,12)
 
@@ -158,6 +165,9 @@ def silence_bounds(path, duration):
     if end<=start: raise ValueError("Trim would remove the recording.")
     return start,end
 
+def compressor_makeup(s):
+    return min(24,max(0,-s.threshold*(1-1/s.ratio)/2)) if s.auto_makeup else s.makeup
+
 def effects(s,info,start,end):
     f=[]
     if s.trim: f += [f"atrim=start={start}:end={end}", "asetpts=PTS-STARTPTS"]
@@ -166,10 +176,17 @@ def effects(s,info,start,end):
         f += [f"equalizer=f={s.hum*h}:t=q:w=30:g=-18" for h in range(1,5) if s.hum*h<info.rate/2]
     if s.noise: f += [f"afftdn=nr={s.noise}:nf=-45"]
     if s.bass: f += [f"bass=f=100:g={s.bass}"]
-    for freq,g,q in [*( (freq,g,1.4) for freq,g in zip(BANDS,s.eq)),*s.parametric]:
-        if g and freq<info.rate*.48: f += [f"equalizer=f={freq}:t=q:w={q}:g={g}"]
+    if s.eq_enabled:
+        for freq,g in zip(BANDS,s.eq):
+            if g and freq<info.rate*.48:f += [f"equalizer=f={freq}:t=q:w=1.4:g={g}"]
+        for (freq,g,q),kind in zip(s.parametric,s.filter_types):
+            if freq>=info.rate*.48:continue
+            if kind in ("Bell","Low shelf","High shelf"):
+                if g:f += [f"{ {'Bell':'equalizer','Low shelf':'bass','High shelf':'treble'}[kind]}=f={freq}:t=q:w={q}:g={g}"]
+            else:f += [f"{ {'High pass':'highpass','Low pass':'lowpass','Notch':'bandreject'}[kind]}=f={freq}:t=q:w={q}"]
     if s.compressor:
-        f += [f"acompressor=threshold={db(s.threshold)}:ratio={s.ratio}:attack={s.attack}:release={s.release}:makeup=1:link=maximum"]
+        makeup=compressor_makeup(s)
+        f += [f"acompressor=threshold={db(s.threshold)}:ratio={s.ratio}:attack={s.attack}:release={s.release}:knee={max(1,db(s.knee))}:makeup={db(makeup)}:link=maximum: detection=peak".replace(": ",":")]
     if info.channels==2 and (s.width!=100 or s.balance):
         f += [f"stereotools=base={(s.width-100)/100}:balance_out={s.balance/100}"]
     length=end-start
@@ -293,3 +310,46 @@ def next_name(folder,stem,ext):
     while base.exists():
         base=folder/(f"{stem} - Master ({i})"+ext); i+=1
     return base
+
+
+def envelope(path, info, bins=16000):
+    """Bounded waveform scan; FFmpeg emits one peak per block, not decoded audio."""
+    step=max(1,math.ceil(info.duration*info.rate/bins))
+    p=run(["-hide_banner","-nostdin","-v","info","-i",path,"-map","0:a:0",
+        "-af",f"asetnsamples=n={step}:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=Peak_level,ametadata=mode=print:key=lavfi.astats.Overall.Peak_level",
+        "-f","null","-"])
+    values=re.findall(r"lavfi\.astats\.Overall\.Peak_level=([-+]?inf|[-+\d.e]+)",p.stderr.decode(errors="replace"))
+    return np.asarray([min(1.,db(float(v))) for v in values],dtype=np.float32),step*44100/info.rate
+
+
+def quick_preview(path, folder, s, original, start, duration, info=None):
+    """Render only the requested region, estimating gain from the full original.
+    No independent loudness normalization of a quiet/loud excerpt.
+    """
+    validate(s)
+    info=info or probe(path)
+    start=max(0,min(float(start),info.duration-.001))
+    duration=min(max(.001,float(duration)),info.duration-start,300.)
+    folder=Path(folder); dst=folder/"preview.wav"
+    warm=min(start,1.)
+    # Whole-track trims/fades are intentionally excluded from short audition.
+    approximate=replace(s,trim=False,fade_in=0,fade_out=0)
+    filters=effects(approximate,info,0,duration+warm)
+    cap=s.ceiling-.15
+    gain=(s.target-original.lufs if math.isfinite(original.lufs) else 0) if s.mode=="Loudness" else (cap-original.true_peak if math.isfinite(original.true_peak) else 0) if s.mode=="Peak" else s.gain
+    gain=max(-120,min(60,gain))
+    if not s.limiter and math.isfinite(original.true_peak):
+        gain=min(gain,cap-original.true_peak)
+    filters += [f"volume={gain}dB:precision=double"]
+    if s.limiter:
+        high=max(info.rate,min(192000,info.rate*4))
+        filters += [f"aresample={high}",f"alimiter=limit={db(cap)}:attack=5:release=100:level=0:latency=1",f"aresample={info.rate}"]
+    filters += [f"atrim=start={warm}:duration={duration}","asetpts=PTS-STARTPTS"]
+    run(["-hide_banner","-nostdin","-v","error","-y","-ss",start-warm,"-i",path,"-map","0:a:0",
+         "-t",duration,"-af",",".join(filters),"-c:a","pcm_f32le",dst])
+    after=analyze(dst)
+    if after.true_peak>s.ceiling:
+        safe=folder/"preview-safe.wav"
+        render(dst,safe,[f"volume={cap-after.true_peak}dB"]);dst=safe;after=analyze(dst)
+    if after.true_peak>s.ceiling:raise RuntimeError("Preview true peak safety verification failed.")
+    return Result(original,after,gain,"Estimated whole-recording gain; final render may differ. Trim/fades excluded.",probe(dst).duration,dst,start)

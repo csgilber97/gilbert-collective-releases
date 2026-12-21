@@ -18,7 +18,7 @@ ROOT=Path.home()/ 'StemStudio'; ROOT.mkdir(exist_ok=True)
 FORMATS=[('Audio','*.wav *.mp3 *.flac *.m4a *.aac *.aif *.aiff *.ogg *.opus *.wma'),('All files','*.*')]
 class App(tk.Tk):
  def __init__(self):
-    super().__init__(); self.title('Stem Studio | The Gilbert Collective — Preview 5.1 Classic'); self.geometry('1260x800'); self.minsize(900,600); self.configure(bg=BG)
+    super().__init__(); self.title('Stem Studio | The Gilbert Collective — Preview 5.2 Classic'); self.geometry('1260x800'); self.minsize(900,600); self.configure(bg=BG)
     st=ttk.Style(self); st.theme_use('clam'); st.configure('.',background=BG,foreground=FG,fieldbackground=PANEL,font=('Segoe UI',10)); st.configure('TButton',background=PANEL,padding=7); st.map('TButton',background=[('active','#275041')]); st.configure('Treeview',background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=28); st.map('Treeview',background=[('selected','#205641')]); st.configure('TEntry',fieldbackground=PANEL,foreground=FG); st.configure('TCombobox',fieldbackground=PANEL,foreground=FG,background=PANEL,arrowcolor=FG); st.map('TCombobox',fieldbackground=[('readonly',PANEL)],foreground=[('readonly',FG)],selectbackground=[('readonly',PANEL)],selectforeground=[('readonly',FG)]); self.option_add('*TCombobox*Listbox.background',PANEL); self.option_add('*TCombobox*Listbox.foreground',FG); self.option_add('*TCombobox*Listbox.selectBackground','#205641'); self.option_add('*TCombobox*Listbox.selectForeground',FG); st.configure('TCheckbutton',background=BG); st.configure('Accent.TLabel',foreground=GREEN,font=('Segoe UI',16,'bold'))
     self.cancel_event=threading.Event(); self.job_started=0; self.job_stage=""; self.dance_pos=0.; self.dance_state="Stopped"; self.dance_token=0; self.dance_file=None; self.dance_proc=None; self.wave_cache=None; self.q=queue.Queue(); self.busy=False; self.process=None; self.player=None; self.raw_restore=None; self.restored=None; self.tracks=[]; self.buses={x:E.defaults() for x in ['Drums','Instruments','Vocals']}; self.master_fx=E.defaults(); self.audio=None; self.sr=44100; self.beats=[]; self.undo=[]; self.selection=None; self.det=[]; self.source=None; self.project=None
     self.db=sqlite3.connect(ROOT/'catalog.sqlite'); self.db.execute('create table if not exists labels(path text primary key,label text,evidence text)'); self.db.commit()
@@ -623,7 +623,7 @@ class App(tk.Tk):
     self.lt.delete(*self.lt.get_children())
     for path,label in self.db.execute('select path,label from labels order by label,path'):self.lt.insert('','end',values=(label,path))
  def about(self,p):
-    self.heading(p,'Setup & About','Stem Studio Preview 5.1 • The Gilbert Collective')
+    self.heading(p,'Setup & About','Stem Studio Preview 5.2 • The Gilbert Collective')
     ttk.Label(p,text='Python 3.11 64-bit recommended. FFmpeg and FFplay must be on PATH.\nOptional Demucs and AudioSet model require separate setup and initial downloads.\nOffline render mixer: no live fader automation or VST plugins yet.\nBeat detection is estimated; manually verify the first count.\nTracks imported at a common time zero. Source files are never renamed or overwritten.\nMaster ceiling uses whole-mix gain reduction, not a dynamic limiter.\nApple companion app is planned, not included in this preview.',justify='left',wraplength=850).pack(anchor='w')
     self.buttons(p,[('Check installed tools',self.check_tools)])
     self.check=tk.StringVar();ttk.Label(p,textvariable=self.check,wraplength=800).pack(anchor='w')

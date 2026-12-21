@@ -339,7 +339,7 @@ class Studio(QMainWindow):
         super().__init__()
         ROOT.mkdir(exist_ok=True)
         QApplication.setStyle("Fusion")
-        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.1")
+        self.setWindowTitle("Stem Studio | The Gilbert Collective • Preview 5.2")
         self.resize(1360, 830)
         self.setStyleSheet(STYLE)
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("StemStudio.ico"))))
@@ -447,7 +447,7 @@ class Studio(QMainWindow):
         self.timer.start(45)
 
     def mastering(self):
-        self.mastering_page = MasteringPage(self)
+        self.mastering_page = MasteringPage(self,Wave)
         return self.mastering_page
 
     def classic(self):
@@ -463,6 +463,7 @@ class Studio(QMainWindow):
             self.search()
 
     def stop(self):
+        if hasattr(self,'mastering_page'):self.mastering_page.stop_playback()
         self.repeat = False
         self.monitor.stop()
         self.mix.stop()
@@ -514,6 +515,7 @@ class Studio(QMainWindow):
                 QMessageBox.warning(self, "Job failed", value)
             else:
                 guard(lambda: task(value))
+        if hasattr(self,'mastering_page'):self.mastering_page.tick()
         if self.current:
             m, w = self.current
             if m.error:
@@ -2198,6 +2200,8 @@ class Studio(QMainWindow):
         self.wet = number(50, 0, 100, 0)
         self.hum = number(60, 50, 60, 0)
         self.rwave = Wave()
+        self.rwave.seek.connect(self.restore_seek)
+        self.rwave.select.connect(lambda a,b:self.restore_seek(a))
         self.tail = number(0, 0, 100, 0)
         self.rest_fx = E.defaults()
         self.raw = None
@@ -2224,12 +2228,21 @@ class Studio(QMainWindow):
             ),
             self.rwave,
             box(
-                button("A   Original", lambda: self.listen(self.raw, self.rwave)),
+                button("A   Original", lambda: self.restore_play(self.raw)),
                 button("B   Matched", self.matched),
                 button("Export render", lambda: export(self.cleaned)),
                 None,
             ),
         )
+
+    def restore_seek(self,pos):
+        self.rwave.pos=pos;self.rwave.update()
+        if self.current and self.current[1] is self.rwave:self.monitor.seek(pos)
+
+    def restore_play(self,a):
+        if a is None:raise ValueError("Open or render audio first")
+        pos=self.rwave.pos
+        self.listen(a,self.rwave);self.monitor.seek(pos)
 
     def open_raw(self):
         self.load_raw(pick())
@@ -2253,7 +2266,8 @@ class Studio(QMainWindow):
 
         def ready(a):
             self.cleaned = a
-            self.rwave.load([a])
+            pos,zoom,offset=self.rwave.pos,self.rwave.zoom,self.rwave.offset
+            self.rwave.load([a]);self.rwave.pos=pos;self.rwave.zoom=zoom;self.rwave.offset=offset
             self.matched()
 
         if self.raw is None:
@@ -2281,7 +2295,7 @@ class Studio(QMainWindow):
             np.linalg.norm(self.raw) / max(np.linalg.norm(a), 1e-9),
             1 / max(np.max(abs(a)), 1e-9),
         )
-        self.listen(a * gain, self.rwave)
+        self.restore_play(a * gain)
 
     def detect(self):
         self.table = QTableWidget(0, 3)
@@ -2526,7 +2540,7 @@ class Studio(QMainWindow):
         self.channel = combo(["Preview"])
 
         return col(
-            label("Gilbert Collective   /   Preview 5.1", "tag"),
+            label("Gilbert Collective   /   Preview 5.2", "tag"),
             "Audio runtime   •   44.1 kHz stereo editing",
             *[
                 f"{n}    {'Available' if importlib.util.find_spec(n) else 'Unavailable'}"
