@@ -1,0 +1,46 @@
+name: Stem Studio managed preview
+on:
+  push:
+    branches: [stem-preview51]
+    paths:
+      - 'stem-studio/**'
+      - '.github/workflows/stem-managed-preview.yml'
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test release and build one-time installer
+        shell: pwsh
+        run: |
+          python -m pip install 'numpy<2' scipy soundfile librosa sounddevice Pillow 'PySide6-Essentials==6.8.3'
+          if ($LASTEXITCODE) { throw 'Dependency install failed' }
+          choco install ffmpeg -y --no-progress
+          if ($LASTEXITCODE) { throw 'FFmpeg install failed' }
+          $ffmpeg = Get-ChildItem "$env:ChocolateyInstall/lib/ffmpeg/tools" -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1
+          if ($ffmpeg) { $env:Path = "$($ffmpeg.Directory.FullName);$env:Path" }
+          python stem-studio/bootstrap/verify_build.py
+          if ($LASTEXITCODE) { throw 'Release tests failed' }
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /out:Stem_Studio_Update.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:StemUpdate.zip,StemUpdate.zip stem-studio/bootstrap/Bootstrap.cs
+          if ($LASTEXITCODE) { throw 'Updater compile failed' }
+          $p=Start-Process -FilePath (Join-Path $PWD 'Stem_Studio_Update.exe') -ArgumentList '--verify-payload' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Embedded payload test failed' }
+          Get-FileHash Stem_Studio_Update.exe -Algorithm SHA256
+      - name: Publish one-time update installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum Stem_Studio_Update.exe > Stem_Studio_Update_SHA256.txt
+          gh release create stem-studio-preview-5.1 Stem_Studio_Update.exe Stem_Studio_Update_SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Stem Studio • In-app updates" --notes "One-time update for existing Stem Studio Preview 3–5 installations. Close Stem Studio first, run Stem_Studio_Update.exe, click Update. After it opens, use Check for updates inside Stem Studio. No ZIP extraction or GitHub login. Existing Python, CUDA, recordings, models and projects are retained. Windows installer is unsigned."
+          gh release view stem-studio-preview-5.1 --repo "$GITHUB_REPOSITORY" --json url,assets

@@ -1,0 +1,36 @@
+{
+  "sequence": 7,
+  "version": "Preview 5.1",
+  "distribution": "public-program-updates",
+  "channel": "preview",
+  "schema": 1,
+  "approved": true,
+  "required_imports": [
+    "numpy",
+    "scipy",
+    "soundfile",
+    "PySide6.QtWidgets",
+    "librosa",
+    "sounddevice",
+    "PIL"
+  ],
+  "notes": "Connects the Check for updates button to the Gilbert Collective release service. Source-only application update; your data and AI runtime stay in place.",
+  "files": {
+    "studio.py": "0918582859fa5c8f3234fae3b56386c4205e53055c07a2523df42afe9f775ad1",
+    "studio_bus.py": "83ccf489672a6dc09a6a80ac8c3fee5359d096741ed482201dfdc1967335f221",
+    "model_store.py": "b98465c2a0590df52d3a5d3240b4fd0c198e0a4dab132cd7878a19700a5bbd9e",
+    "console_fx.py": "84873821c93c105c16d448f33d41da13ce3081d21f08778c998d7f50c1c1640a",
+    "app.py": "729daa44fe130ca8cf1c298d99567954eb908e043c841dc67a88e0243d276a21",
+    "studio_updates.py": "b4ec6f8c41eb4ae093bb4e18b955a8a55ed25aeeec2197dd4bd6ae10bb1c8dca",
+    "timeline.py": "b38590d265089ff73f4b05fad0140f622674928d7ebc20dad13717f6d85b6993",
+    "live_mix.py": "82a2410aab5961840a0dcab05008d93dd9baae296c49da0ff59e794327125a37",
+    "engine.py": "e62d91fe674d21253590bda1455eca1e71bc8e10cbbfee13b058925d40d67ff3",
+    "batch.py": "efc8bbed21c26671479c07484415182528b54a70fb8faebfdaaf270ea6b5aa4e",
+    "long_audio.py": "0f8a37250bfa5247e55f39d5ace7bf833d7407660f57ec01d7f542123081c2f6",
+    "demucs_float.py": "eebbbbd0f552e2cee6e1e87fdb81fa0f8b7374e0476fc418e2af8c95a9e586a2",
+    "tools_audio.py": "f09edad3cbeafb5dea5a6c1157d8e02c3969b6fdcb3c902486ead674fd17c076",
+    "mastering.py": "61d9cac1703ceeb17f1f74ae331e10fc17b183f0ee1a201628fea72051aec372",
+    "mastering_ui.py": "e6ae4d07266dfca870bf66f1d53859d9bc55292a9f9d3d998a3b26b972026143",
+    "README.txt": "48b22135fa1abf18ac483c5b8ac88b69e57f7e60b44a72b1a06546aa5930525b"
+  }
+}
