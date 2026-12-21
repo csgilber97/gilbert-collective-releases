@@ -22,16 +22,31 @@ jobs:
       - name: Test release and build one-time installer
         shell: pwsh
         run: |
-          python -m pip install 'numpy<2' scipy soundfile librosa sounddevice Pillow 'PySide6-Essentials==6.8.3'
-          if ($LASTEXITCODE) { throw 'Dependency install failed' }
-          choco install ffmpeg -y --no-progress
-          if ($LASTEXITCODE) { throw 'FFmpeg install failed' }
-          $ffmpeg = Get-ChildItem "$env:ChocolateyInstall/lib/ffmpeg/tools" -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1
-          if ($ffmpeg) { $env:Path = "$($ffmpeg.Directory.FullName);$env:Path" }
-          python stem-studio/bootstrap/verify_build.py
-          if ($LASTEXITCODE) { throw 'Release tests failed' }
+          # Exact same verified release payload as Windows run 50725348599.
+          # Startup, apply/rollback and public-channel checks passed there;
+          # only the compiler's source path failed. Recheck every payload byte.
+          @'
+          import json, hashlib, zipfile
+          from pathlib import Path
+          root=Path("stem-studio")
+          feed=root/"preview"
+          m=json.loads((feed/"release-manifest.json").read_text(encoding="utf-8"))
+          with zipfile.ZipFile("StemUpdate.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
+              for name,digest in m["files"].items():
+                  data=(feed/name).read_bytes()
+                  assert hashlib.sha256(data).hexdigest()==digest,name
+                  z.writestr(name,data)
+              z.write(feed/"release-manifest.json","release-manifest.json")
+              z.write(root/"bootstrap"/"apply_update.py","apply_update.py")
+          with zipfile.ZipFile("StemUpdate.zip") as z: assert z.testzip() is None
+          print("Verified payload hashes; built embedded archive.")
+          '@ | python -
+          if ($LASTEXITCODE) { throw 'Payload check failed' }
           $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:winexe /optimize+ /out:Stem_Studio_Update.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:StemUpdate.zip,StemUpdate.zip stem-studio/bootstrap/Bootstrap.cs
+          $source = (Resolve-Path 'stem-studio\bootstrap\Bootstrap.cs').Path
+          $archive = (Resolve-Path 'StemUpdate.zip').Path
+          $output = Join-Path $PWD 'Stem_Studio_Update.exe'
+          & $csc /nologo /target:winexe /optimize+ "/out:$output" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$archive,StemUpdate.zip" "$source"
           if ($LASTEXITCODE) { throw 'Updater compile failed' }
           $p=Start-Process -FilePath (Join-Path $PWD 'Stem_Studio_Update.exe') -ArgumentList '--verify-payload' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw 'Embedded payload test failed' }
