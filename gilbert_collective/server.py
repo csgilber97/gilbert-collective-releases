@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 from contextlib import contextmanager
 import qrcode, network, family, entities, sys, thumbnails, inventory_upgrade as IU
+import requests_center
 FAMILY_URL=""; FAMILY_CA=None; FAMILY_ERROR=""
 from migration import import_backup, MAX_BACKUP, TABLES
 from drive_reports import init_scans, import_scan
@@ -44,6 +45,7 @@ def init():
  init_scans(db)
  network.init(db)
  family.init(db)
+ requests_center.init(db)
  with db() as c: IU.init(c)
 def rows(c,sql,args=()): return [dict(x) for x in c.execute(sql,args)]
 def drive_summary(report,private=False):
@@ -406,6 +408,7 @@ def inventory_thumb(raw):
  return data
 
 def workspace_dispatch(action,d):
+ if action=="family_requests":return requests_center.dispatch(db,ROOT,d,admin=True)
  if action in ('thumbnail_stats','thumbnail_read','thumbnail_write'):
   options=json.loads((ROOT/'options.json').read_text()) if (ROOT/'options.json').exists() else {}
   path=(ROOT if LOCAL else SYNC_SHARE.parent/'gilbert_collective_thumbnails')/'library.sqlite3'
@@ -517,6 +520,7 @@ class Handler(BaseHTTPRequestHandler):
     if not 0<n<=MAX_BACKUP: return self.js({'error':'Choose a backup no larger than 64 MiB.'},400)
     return self.js({'counts':import_backup(db,self.rfile,n)})
    assert 0<n<=42_000_000,'Request too large.'; d=json.loads(self.rfile.read(n))
+   if path=='/api/requests':return self.js(requests_center.dispatch(db,ROOT,d,admin=True))
    if path=='/api/family':return self.js(dict(family.admin(db,d),url=FAMILY_URL,error_detail=FAMILY_ERROR))
    if path=='/api/import-drive-scan': return self.js(import_scan(db,d))
    if path=='/api/register': return self.js({'id':register(d)})
@@ -574,7 +578,7 @@ def pre_release_backup(version='0.3.1'):
  finally:
   if tmp.exists():tmp.unlink()
 if __name__=='__main__':
- pre_release_backup('0.4.6')
+ pre_release_backup('0.4.8')
  init()
  options=json.loads((ROOT/'options.json').read_text()) if (ROOT/'options.json').exists() else {}
  host=options.get('family_host','').strip()
@@ -590,4 +594,5 @@ if __name__=='__main__':
  try:
   WORKSPACE_KEY=workspace_setup(ROOT,SYNC_SHARE); threading.Thread(target=workspace_loop,args=(SYNC_SHARE,WORKSPACE_KEY,db,workspace_dispatch),daemon=True).start()
  except Exception as e: WORKSPACE_ERROR=str(e); print('Workspace unavailable:',WORKSPACE_ERROR,flush=True)
+ threading.Thread(target=requests_center.worker,args=(db,ROOT),daemon=True).start()
  threading.Thread(target=worker,daemon=True).start(); ThreadingHTTPServer(('127.0.0.1' if LOCAL else '0.0.0.0',int(os.environ.get('GC_PORT','8099'))),Handler).serve_forever()

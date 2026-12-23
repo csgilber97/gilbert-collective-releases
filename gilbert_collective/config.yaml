@@ -1,5 +1,5 @@
 name: The Gilbert Collective
-version: '0.4.6'
+version: '0.4.8'
 slug: gilbert_collective
 description: Private family inventory and label studio
 arch: [amd64, aarch64]
@@ -18,6 +18,11 @@ ports_description:
 services:
   - mqtt:want
 options:
+  request_smtp_host: ''
+  request_smtp_port: 587
+  request_smtp_from: ''
+  request_smtp_user: ''
+  request_smtp_password: ''
   family_host: ''
   mqtt_entities: false
   printer_ip: ''
@@ -25,6 +30,11 @@ options:
   thumbnail_limit_gb: 20
   thumbnail_reserve_gb: 30
 schema:
+  request_smtp_host: str?
+  request_smtp_port: int(465,587)?
+  request_smtp_from: str?
+  request_smtp_user: str?
+  request_smtp_password: password?
   family_host: str?
   mqtt_entities: bool?
   printer_ip: str

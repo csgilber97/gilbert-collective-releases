@@ -257,6 +257,8 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                 if not post and path == "/workspace.js":
                     html=Path(__file__).with_name("index.html").read_text(encoding="utf-8")
                     return self.send(html.split("<script>",1)[1].rsplit("</script>",1)[0].encode(),mime="text/javascript; charset=utf-8")
+                if post and path == "/api/requests":
+                    return self.send(s.requests_center.dispatch(s.db,s.ROOT,data,admin=False))
                 if not post and path == "/api/state":
                     state=s.snapshot()
                     # Keep server configuration, printer IP, and driver error detail private.

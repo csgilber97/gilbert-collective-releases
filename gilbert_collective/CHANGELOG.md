@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.8
+
+- Family Requests: household directory, storage ownership, request an item or specific contents, shared status tracking and central SMTP email outbox.
+- Existing inventory and pairings retained; install Home Assistant before the Windows update. Reopen the paired phone workspace. Configure SMTP once on the add-on.
+- Backend tests passed with a mock mail transport. Actual client and email delivery verification remains necessary.
+
+## 0.4.7 (Windows only)
+
+- Inventory photo viewer navigation, photo count and keyboard controls.
+
 ## 0.4.6
 
 - Live barcode/QR scanner for the paired phone workspace, with local ZXing decoding, torch/zoom where supported, manual/photo fallback and feedback. Batch location mode retains its destination, queues unsent moves, records movement history and guards against duplicates and conflicting moves.

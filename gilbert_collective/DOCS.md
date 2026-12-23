@@ -41,3 +41,31 @@ Use Generate all thumbnails on a connected, verified healthy drive from its scan
 Open Inventory and tap Scan Barcode / QR, or Batch location scan. First scan a Location or choose a destination tote; then scan items continuously. A Location label switches destinations; for a new destination tote, tap Choose next destination before scanning it. A successful move receives a confirmation beep. Failed network requests are retained locally with their original destination and expected previous location; review conflicts, retry or discard pending after checking the inventory. Undo last move requires a confirmed preceding move. Standard linear and matrix codes can also fill the serial field during registration. Camera access requires the trusted HTTPS phone workspace; torch/zoom depend on device support. Local ZXing decoding is bundled under Apache-2.0; no external barcode service.
 
 Old ID and legacy URL labels remain supported. New QR codes contain the ID and a short text snapshot, not a live location. Some native camera apps may require a generic QR reader for plain text. Reprint labels by category, location or outdated/untracked status. Sent means the Brother driver reported success, not proof of physical output.
+
+## Family Requests (0.4.8)
+
+Open **Family Requests → Manage family & locations** in the HA administrator
+workspace or paired Windows workspace. Add each person's name and email, and
+assign closets, rooms or totes to the responsible person. Go to the inventory
+item details and press **Request**. Choose your profile once on the device, the
+recipient (automatically suggested from the closest assigned storage container),
+whole item or specific contents, and an optional note. The request is saved
+centrally before email delivery. The recipient can acknowledge it and mark it
+ready; either participant can complete or cancel it. The paired iPhone workspace
+uses the same request list. This is a trusted household profile selector, not
+individual authentication or a permissions system.
+
+Configure email once in the HA add-on Configuration: request_smtp_host,
+request_smtp_port (587 with STARTTLS or 465 with implicit TLS), request_smtp_from,
+request_smtp_user and request_smtp_password (provider-specific credentials/app
+password). No SMTP secrets go to git, Windows or iPhone. Restart the add-on after
+changing these options. Requests created without mail configuration remain saved
+and can be retried explicitly by an administrator. Check delivery status in
+Family Requests; an uncertain delivery is never automatically resent. Check the
+recipient's inbox before retrying uncertain email. Email is notification only;
+respond in the app. The directory, assignments, and request history live in the
+HA persistent database; keep full HA add-on backups (the existing inventory-only
+export does not include request history). No existing inventory or pairing
+records are changed by the schema addition.
+
+Update Home Assistant first, then Windows using Check for updates. Reopen the paired iPhone workspace. Actual SMTP delivery and client compatibility require household verification.
