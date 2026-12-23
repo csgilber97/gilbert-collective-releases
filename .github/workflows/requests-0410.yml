@@ -1,0 +1,29 @@
+name: Collective Windows requests 0.4.10 QA
+on:
+  push:
+    branches: [collective-0410-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright
+          if ($LASTEXITCODE) { throw 'Playwright install failed' }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { throw 'Browser install failed' }
+      - name: Verify local and synchronized catalog search and cached editing
+        run: |
+          python qa/requests_0410.py
+          if ($LASTEXITCODE) { throw 'File Explorer regression failed' }
+          python -c "import json,hashlib,pathlib; root=pathlib.Path('windows/updates'); m=json.loads((root/'stable.json').read_text()); assert m['version']=='0.4.10'; assert all(hashlib.sha256((root/m['version']/n).read_bytes()).hexdigest()==h for n,h in m['files'].items())"
+          if ($LASTEXITCODE) { throw 'Update hashes failed' }

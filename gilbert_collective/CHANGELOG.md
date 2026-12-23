@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.9
+
+- Family Requests navigation now has an envelope icon matching the other sections. Existing requests, family members and settings are retained.
+
 ## 0.4.8
 
 - Family Requests: household directory, storage ownership, request an item or specific contents, shared status tracking and central SMTP email outbox.

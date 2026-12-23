@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.4.9",
+  "version": "0.4.10",
   "base": null,
   "files": {
-    "Gilbert_Collective.py": "5acc481c397806ba1b3e77acd2329e7cb236209f6c150316a842cd95f13a0aa0",
-    "README.txt": "7a082709895c957c9a744cda6aa667d7aeae340e90504c6134a41c5991ef0e61",
+    "Gilbert_Collective.py": "e6f361138ecccfbaba0bd0120afb669c782481f7664d66bab68f11062d88d143",
+    "README.txt": "e1e59638c8466ea0b2af7dd239000714bf730ca63473e2d743557adbbc07b914",
     "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
     "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "360255a9717ecaf498668f60b61a4c1c8261b7cbc37d9e460b29a342a823e07d"
+    "workspace.html": "bdc3ed96b6463efbf0bea81c1fe8dbaf7d123cd5ced9e1419d09e9e3c54761f8"
   },
-  "notes": "Windows File Explorer: search all indexed drives or one saved catalog. Show drive/PC on results. Edit immediately from cached data with revision verification. HA 0.4.8 unchanged."
+  "notes": "Request directly from Windows inventory immediately, with Family Requests envelope navigation. Compatible with HA 0.4.8; HA 0.4.9 adds matching icon. Global household inventory search from every page."
 }
