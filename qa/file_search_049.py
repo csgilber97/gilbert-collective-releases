@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
   fresh=dict(asset,revision=7)
   def bridge(k,args):
    if k=='settings':return {'paired':True,'pc_id':'PC-001'}
-   if k in ('inventory','inventory_cached'):return {'items':[{'id':'HD-001','name':'Drive 1','location':'LOC-001'},{'id':'LOC-001','name':'Test shelf','category':'Location'},asset], 'categories':['Hard drive','Storage tote','Location']}
+   if k in ('inventory','inventory_cached'):return {'items':[{'id':'HD-001','name':'Drive 1','category':'Hard drive','location':'LOC-001'},{'id':'LOC-001','name':'Test shelf','category':'Location'},asset], 'categories':['Hard drive','Storage tote','Location']}
    if k=='item_cached':return None
    if k=='item':return {'item':fresh,'photos':[],'drive_scans':[]}
    if k=='catalogs':return w.catalogs()
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
   page.locator('.photo-tile').first.dblclick()
   page.wait_for_selector('#largePhoto')
   assert any(x[0]==a['scan_id'] for x in calls),calls
-  page.evaluate("closeModal();go('inventory');openItem('TOTE-029')")
+  page.evaluate("closeModal();go('inventory');void openItem('TOTE-029')")
   page.get_by_role('button',name='Edit item',exact=True).click(timeout=1000)
   page.wait_for_selector('#f-name',timeout=1000)
   assert page.locator('#f-name').input_value()=='Test tote'
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
   assert page.locator('#f-name').input_value()=='Draft preserved'
   assert page.evaluate("formData().revision")==7
   fresh['contents']='Changed on another PC'
-  page.evaluate("go('inventory');openItem('TOTE-029')")
+  page.evaluate("go('inventory');void openItem('TOTE-029')")
   page.get_by_role('button',name='Edit item',exact=True).click(timeout=1000)
   page.wait_for_function("!document.querySelector('#editReload').hidden",timeout=6000)
   assert page.locator('#saveEdit').is_disabled()
