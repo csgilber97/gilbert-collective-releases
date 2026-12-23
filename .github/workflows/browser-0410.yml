@@ -1,0 +1,27 @@
+name: Collective standalone browser QA
+on:
+  push:
+    branches: [collective-browser-0410-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: |
+          python -m pip install playwright "qrcode[pil]==8.2" "cryptography>=44,<49" zxing-cpp
+          if ($LASTEXITCODE) { throw 'Dependency install failed' }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { throw 'Browser install failed' }
+      - name: Verify real HTTPS sign-in with existing family sessions and shared database
+        run: |
+          python qa/browser_0410.py
+          if ($LASTEXITCODE) { throw 'Browser integration test failed' }

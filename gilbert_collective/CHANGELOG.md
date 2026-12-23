@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.10
+
+- Standalone family browser sign-in, branded for The Gilbert Collective. The existing paired HTTPS server, household database, and already-paired iPhones are unchanged.
+- Family browser access in the HA administrator workspace automatically displays the existing address, with Open, Copy, certificate and single-use browser invitation controls. No new network port or HA login for family members.
+
 ## 0.4.9
 
 - Storage meter fill and donut charts now represent occupied space, with explicit used and free values. Existing scan reports are not changed.

@@ -195,6 +195,7 @@ def listener(s, host, bind="0.0.0.0", port=8443):
                 path = urlsplit(self.path).path
                 static = {
                     "/family.js": ("family.js", "text/javascript"),
+                    "/family-signin.js": ("family-signin.js", "text/javascript"),
                     "/manifest.webmanifest": (
                         "manifest.webmanifest",
                         "application/manifest+json",
