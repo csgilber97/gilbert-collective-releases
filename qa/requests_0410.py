@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory() as tmp:
   dlg.get_by_text('Need the video adapters',exact=False).wait_for()
   assert 'active' in nav.get_attribute('class')
   dlg.get_by_role('button',name='Close',exact=True).click()
-  assert 'active' not in nav.get_attribute('class')
+  page.wait_for_function("!document.querySelector('#requestsNav').classList.contains('active')")
   print('PASS: Windows Request opens before item refresh, survives refresh, submits correct ID and note, and shows shared request in icon navigation')
   assert not errors,errors
   print('PASS: cached edit opens before slow live item call, retains draft, verifies revision, and blocks changed record')

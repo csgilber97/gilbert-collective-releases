@@ -820,7 +820,7 @@ const requestUI=(()=>{
  const panel=()=>{const p=make('section');p.className='gc-request-card';return p};
  function base(title){
   if(!dialog){dialog=make('dialog');dialog.className='gc-request-dialog';document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>renderNav())}
-  dialog.replaceChildren();const close=btn('Close',()=>{dialog.close()});const top=row(make('h2',title),close);top.style.justifyContent='space-between';status=make('p');status.setAttribute('role','status');body=make('div');dialog.append(top,status,body);if(!dialog.open)dialog.showModal();if(title!=='Request an item'){$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id==='requestsNav'))}
+  dialog.replaceChildren();const close=btn('Close',()=>{dialog.close();renderNav()});const top=row(make('h2',title),close);top.style.justifyContent='space-between';status=make('p');status.setAttribute('role','status');body=make('div');dialog.append(top,status,body);if(!dialog.open)dialog.showModal();if(title!=='Request an item'){$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id==='requestsNav'))}
  }
  function remember(value){profile=value;try{localStorage.setItem('gc-request-profile',profile)}catch{}}
  async function load(){data=await call({op:'list'});return data}
