@@ -4,11 +4,11 @@
   "base": null,
   "files": {
     "Gilbert_Collective.py": "e6f361138ecccfbaba0bd0120afb669c782481f7664d66bab68f11062d88d143",
-    "README.txt": "6374f5ad63d0078f60a2683ca01f7acbcf5536a7d3987812ad422f5648107294",
+    "README.txt": "bb87043bdee1506fe0f32f70900e0f6618fb8569ac7dcd7b8469a85d9458badb",
     "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
     "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "e668b1f5afb369e4b0a2034aee8279fa2fa4d804fe38a6c3624cb8cfd7b26e10"
+    "workspace.html": "1c3d6da7c9568b66f7d88e8e5d7c25a55e2aec64d6b8b4c63b78d4468a843449"
   },
-  "notes": "Request directly from Windows inventory immediately, with Family Requests envelope navigation. Compatible with HA 0.4.8; HA 0.4.9 adds matching icon. Global household inventory search from every page. File Explorer Back and Forward navigation."
+  "notes": "Request directly from Windows inventory immediately, with Family Requests envelope navigation. Compatible with HA 0.4.8; HA 0.4.9 adds matching icon. Global household inventory search from every page. File Explorer Back and Forward navigation. Used-space meters on drive inventory cards."
 }

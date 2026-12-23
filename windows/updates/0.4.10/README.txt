@@ -17,3 +17,4 @@ Inventory shows local saved records and media before HA replies; it fills the ca
 0.4.10: Request is available immediately in Windows item details, with an envelope icon in Family Requests. Existing HA 0.4.8 works; HA 0.4.9 adds the matching navigation icon.
 Global search in the top bar searches the entire household inventory from any page, including descriptions, specifications, location names and contents. File Explorer continues to search indexed drive files.
 File Explorer has Back and Forward navigation that restores drive, folder, filter, search and page, including return to the previous workspace when leaving the initial explorer view.
+Storage utilization meters show percent full, not percent free; both used and available space remain visible.

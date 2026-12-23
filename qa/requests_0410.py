@@ -146,6 +146,9 @@ with tempfile.TemporaryDirectory() as tmp:
   dlg.get_by_role('button',name='Close',exact=True).click()
   page.wait_for_function("!document.querySelector('#requestsNav').classList.contains('active')")
   print('PASS: Windows Request opens before item refresh, survives refresh, submits correct ID and note, and shows shared request in icon navigation')
+  meter=page.evaluate("""() => { const disk=items.find(x=>x.id==='HD-001');disk.latest_scan={created:'2026-12-23',volume_total_bytes:500100000000,volume_free_bytes:368300000000,counts:{}};const el=document.createElement('div');el.innerHTML=inventoryDriveSummary(disk.id);return [el.querySelector('[role=meter]').getAttribute('aria-valuenow'),el.textContent]; }""")
+  assert meter[0]=='26.4' and '26.4% full' in meter[1] and '368.3 GB free' in meter[1],meter
+  print('PASS: inventory disk meter represents occupied capacity')
   assert not errors,errors
   print('PASS: cached edit opens before slow live item call, retains draft, verifies revision, and blocks changed record')
   print('PASS: Chromium default all drives, search result source, next page, single drive, folder drill-down, and cross-drive photo gallery')

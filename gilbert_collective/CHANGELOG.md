@@ -2,6 +2,7 @@
 
 ## 0.4.9
 
+- Storage meter fill and donut charts now represent occupied space, with explicit used and free values. Existing scan reports are not changed.
 - Family Requests navigation now has an envelope icon matching the other sections. Existing requests, family members and settings are retained.
 
 ## 0.4.8
