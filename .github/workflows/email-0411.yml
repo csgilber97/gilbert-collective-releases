@@ -1,0 +1,18 @@
+name: Gilbert Collective 0.4.11 email and browser QA
+on:
+  push:
+    branches: ['collective-email-0411-qa']
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright "qrcode[pil]==8.2" "cryptography>=44,<49" zxing-cpp
+      - run: python -m playwright install --with-deps chromium
+      - run: python qa/email_0411.py
+      - run: python qa/email_browser_0411.py
+      - run: python qa/browser_0410.py

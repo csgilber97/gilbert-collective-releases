@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.11 (Home Assistant)
+
+- Administrator Email diagnostics in Family Requests: independently test verified SMTP connectivity, authentication, and delivery to the sender or an active family member. Passwords and raw SMTP replies are never displayed.
+- Persist stage-specific delivery diagnostics and last-attempt timestamps. Known failures before submission are marked failed; uncertain submission still requires manual review. An error during SMTP shutdown cannot erase a successful DATA acknowledgment. Existing requests and pairings are retained.
+
 ## 0.4.10
 
 - Standalone family browser sign-in, branded for The Gilbert Collective. The existing paired HTTPS server, household database, and already-paired iPhones are unchanged.

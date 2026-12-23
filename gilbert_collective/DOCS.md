@@ -62,7 +62,15 @@ password). No SMTP secrets go to git, Windows or iPhone. Restart the add-on afte
 changing these options. Requests created without mail configuration remain saved
 and can be retried explicitly by an administrator. Check delivery status in
 Family Requests; an uncertain delivery is never automatically resent. Check the
-recipient's inbox before retrying uncertain email. Email is notification only;
+recipient's inbox and sender's Sent folder before retrying uncertain email.
+In Home Assistant, open **Family Requests → Email diagnostics**. Run Test SMTP
+connection (DNS, connection and trusted TLS), then Test authentication.
+Use Send test email to the configured sender or an active household member;
+the test does not create a request. Review stage-specific results and the
+delivery details on each request. A message accepted by SMTP is marked sent
+even if connection shutdown fails; acceptance is not proof of inbox delivery.
+Existing uncertain attempts made before 0.4.11 have no detailed error history.
+Email is notification only;
 respond in the app. The directory, assignments, and request history live in the
 HA persistent database; keep full HA add-on backups (the existing inventory-only
 export does not include request history). No existing inventory or pairing
