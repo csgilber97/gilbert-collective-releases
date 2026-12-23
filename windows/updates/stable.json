@@ -4,11 +4,11 @@
   "base": null,
   "files": {
     "Gilbert_Collective.py": "e6f361138ecccfbaba0bd0120afb669c782481f7664d66bab68f11062d88d143",
-    "README.txt": "e1e59638c8466ea0b2af7dd239000714bf730ca63473e2d743557adbbc07b914",
+    "README.txt": "6374f5ad63d0078f60a2683ca01f7acbcf5536a7d3987812ad422f5648107294",
     "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
     "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "bdc3ed96b6463efbf0bea81c1fe8dbaf7d123cd5ced9e1419d09e9e3c54761f8"
+    "workspace.html": "94fdfea359d395773721e98109c8be1ac34b513d6e7d4fc566a0dc88181cfca1"
   },
-  "notes": "Request directly from Windows inventory immediately, with Family Requests envelope navigation. Compatible with HA 0.4.8; HA 0.4.9 adds matching icon. Global household inventory search from every page."
+  "notes": "Request directly from Windows inventory immediately, with Family Requests envelope navigation. Compatible with HA 0.4.8; HA 0.4.9 adds matching icon. Global household inventory search from every page. File Explorer Back and Forward navigation."
 }

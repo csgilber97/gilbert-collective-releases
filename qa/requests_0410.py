@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=os.environ.get('GC_CHROME') or (None if os.name=='nt' else '/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
   page=browser.new_page(viewport={'width':1450,'height':950})
-  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR:',e,flush=True)))
   calls=[]; request_calls=[]; shared_requests=[]
   asset=dict(id="TOTE-029",name="Test tote",category="Storage tote",contents="Video adapters",location="LOC-001",photo_refs=[])
   fresh=dict(asset,revision=7)
@@ -83,6 +83,13 @@ with tempfile.TemporaryDirectory() as tmp:
   page.wait_for_selector('#frows tr');page.locator('#frows tr').filter(has_text='folder').first.dblclick()
   page.wait_for_function("selectedCatalog!=='all'&&folder!==''")
   assert page.locator('#catalogselect').input_value()==a['scan_id']
+  page.click('#fileBack')
+  assert page.locator('#catalogselect').input_value()=='all'
+  assert page.locator('#query').input_value()=='folder'
+  page.click('#fileForward')
+  assert page.locator('#catalogselect').input_value()==a['scan_id']
+  assert page.evaluate("folder!==''")
+  print('PASS: File Explorer history restores scope, search and folder')
   page.select_option('#catalogselect','all');page.fill('#query','same.jpg');page.locator('#query').press('Enter');page.get_by_role('button',name='Photos 2').click()
   page.evaluate("photoView('gallery')")
   page.wait_for_function("document.querySelectorAll('.photo-tile').length===2")
@@ -111,7 +118,7 @@ with tempfile.TemporaryDirectory() as tmp:
   page.evaluate("go('overview')")
   page.fill('#globalSearch','Video adapters')
   page.locator('#globalSearch').press('Enter')
-  assert page.locator('#isearch').input_value()=='Video adapters'
+  assert page.locator('#isearch').input_value(timeout=5000)=='Video adapters',errors
   assert page.locator('#icat').input_value()==''
   assert page.locator('#igrid .asset').count()==1
   assert 'TOTE-029' in page.locator('#igrid').inner_text()
