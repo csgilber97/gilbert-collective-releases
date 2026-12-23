@@ -1,0 +1,869 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Gilbert Collective</title><style>
+:root{font-family:'Segoe UI',system-ui,sans-serif;color:#233b34;background:#f5f3ed;font-size:14px;--green:#19463b;--muted:#718078;--line:#e0e5dc;--paper:#fff;--accent:#d6a86a}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--green);color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:600}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e9eee7;color:#244b3f}button.plain{background:none;color:var(--green);padding:6px 8px}button.danger{background:#a24d3a}input,select,textarea{border:1px solid #d7ded5;background:white;color:#233b34;border-radius:8px;padding:10px;min-width:0}textarea{resize:vertical;min-height:80px}h1,h2,h3,p{margin:0}h1{font-family:Georgia,serif;font-size:36px;letter-spacing:-1.1px;font-weight:500}h2{font-size:20px}h3{font-size:15px}.muted,small{color:var(--muted)}small{font-size:12px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:#668277;text-transform:uppercase}.layout{display:grid;grid-template-columns:244px minmax(0,1fr);height:100vh}.sidebar{background:#173e35;color:#eff3ea;padding:28px 18px;display:flex;flex-direction:column;gap:28px}.brand{padding:0 10px;font:25px/1.15 Georgia,serif}.brand small{display:block;font:11px 'Segoe UI',sans-serif;color:#b0c8b8;margin-top:9px;letter-spacing:.7px}.nav{display:grid;gap:5px}.nav button{text-align:left;background:none;color:#c7dbce;display:flex;align-items:center;gap:12px;font-weight:500;padding:11px 13px}.nav button.active,.nav button:hover{background:#315b4e;color:white}.nav svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.sidefoot{margin-top:auto;border-top:1px solid #416356;padding:18px 10px 0;color:#b7ccbf;line-height:1.7;font-size:12px}.shell{min-width:0;display:flex;flex-direction:column}.topbar{height:62px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fdfcf8;gap:14px}.topbar strong{font-size:13px}.topbar .right{display:flex;gap:12px;align-items:center}.dot{width:8px;height:8px;border-radius:50%;background:#8d9c91;display:inline-block;margin-right:6px}.dot.good{background:#4b8b65}.main{overflow:auto;padding:30px;flex:1}.pagehead{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:15px}.pagehead h1{margin:7px 0}.pagehead p{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.panel,.metric,.asset,.drive{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 2px 8px #1b392506}.metric strong{display:block;font-size:30px;letter-spacing:-1px;margin:9px 0 4px}.hero{background:linear-gradient(110deg,#214e41,#3f6c56);border-radius:17px;padding:26px;color:white;margin-bottom:19px}.hero .eyebrow,.hero small{color:#c9ded0}.hero h2{font:29px Georgia,serif;margin:8px 0 12px}.hero .stats{display:flex;flex-wrap:wrap;gap:30px;margin-top:18px}.hero .stats b{display:block;font-size:20px}.section{margin-top:23px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:grid;gap:12px}.pill{border-radius:20px;background:#e9f0e8;color:#37604b;font-size:11px;padding:5px 9px;display:inline-block;white-space:nowrap}.pill.warn{background:#f6ebd7;color:#936020}.pill.bad{background:#f8e7e1;color:#a44a39}.bar{background:#e7ebe4;height:8px;border-radius:8px;overflow:hidden;margin:10px 0 5px}.bar i{height:100%;display:block;background:#5b8c70;border-radius:8px}.drive{margin-bottom:12px}.drive h3{font-size:17px}.partition{border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px;display:grid;grid-template-columns:56px 1fr 145px;gap:14px;align-items:center}.volume{font-size:22px;font-weight:600}.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}.toolbar input{flex:1;min-width:120px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white}.tablewrap table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th{background:#f0f3ee;color:#5b6b61;padding:12px;position:sticky;top:0;white-space:nowrap}td{padding:12px;border-top:1px solid #eef0eb;max-width:560px;overflow-wrap:anywhere}tr:hover td{background:#f6f8f3}.explorer{display:grid;grid-template-columns:190px minmax(0,1fr);gap:15px}.filters button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;color:#466357}.filters button.active{background:#e7eee5}.asset{cursor:pointer;padding:0;overflow:hidden}.asset:hover{box-shadow:0 5px 16px #1c46251a}.asset .image{height:110px;background:#e7ede4;display:grid;place-items:center;color:#819a88;font-size:34px;overflow:hidden}.asset .image img{width:100%;height:100%;max-width:100%;max-height:110px;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box}.asset .body{padding:15px}.asset .body h3{margin:6px 0;line-height:1.3}.empty{padding:30px;text-align:center;color:var(--muted);line-height:1.6}.form{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:600;color:#54675a}.field.wide{grid-column:1/-1}.notice{background:#faf2e1;border:1px solid #ead9b6;padding:13px 16px;border-radius:10px;color:#795a29;line-height:1.5;margin-bottom:15px}.toast{position:fixed;bottom:20px;right:24px;max-width:520px;background:#173e35;color:white;padding:14px 20px;border-radius:12px;box-shadow:0 5px 25px #0003;z-index:10;display:none}.modal{position:fixed;inset:0;z-index:5;background:#173e3566;display:grid;place-items:center;padding:30px}.dialog{background:white;border-radius:17px;padding:24px;max-width:740px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 15px 50px #0002}.dialog h2{margin-bottom:16px}.dialog img{max-width:100%}.gallery{display:flex;gap:10px;flex-wrap:wrap}.gallery img{width:125px;height:100px;object-fit:contain;background:#101820;border-radius:9px;cursor:pointer}.statusline{font-size:12px;color:#6c7f70}.skeleton{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.5}}@media(max-width:1000px){.layout{grid-template-columns:205px 1fr}.main{padding:20px}.explorer{grid-template-columns:155px 1fr}}
+#gcUpdates{right:auto!important;left:12px!important;bottom:12px!important;width:220px!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box}#gcUpdates button{margin:5px 0 0!important;width:100%}#gcUpdateText{overflow-wrap:anywhere}.toast{bottom:20px;right:24px;z-index:1100}.sidebar{padding-bottom:145px}.scan-finish{position:fixed;right:24px;bottom:24px;z-index:1001;width:min(480px,calc(100vw - 48px));max-height:85vh;overflow:auto;background:white;border:1px solid #d9e6da;border-left:6px solid #447c59;border-radius:16px;padding:22px;box-shadow:0 12px 44px #142d3040}.scan-finish.warn{border-left-color:#bd8938}.scan-finish.bad{border-left-color:#a24d3a}.scan-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scan-result-grid>div{padding:11px;background:#f3f5f1;border-radius:9px}.scan-result-grid b{display:block;font-size:23px}.scan-result-title{font-size:22px;font-weight:650}.scan-finish .row button{flex:1}.scan-result-sync{padding:10px 12px;border-radius:9px;background:#f3f5f1;line-height:1.5}.scan-finish .notice{margin:0}.scan-panel-result{border-left:4px solid #447c59}.scan-panel-result.warn{border-left-color:#bd8938}.scan-panel-result.bad{border-left-color:#a24d3a}:root{color-scheme:dark;background:#0e1117;color:#e8edf4;--paper:#191f29;--green:#48d89b;--line:#303a48;--muted:#adbbc9}
+body,.main,.shell{background:#0e1117;color:#e8edf4}
+.sidebar{background:#121921;border-right:1px solid #273443}
+.topbar,.asset,.panel,.dialog,.tablewrap,.drive,.volume,.partition,.scan-finish,.row,.toolbar,table,td,.metric{background:#191f29;color:#e8edf4;border-color:#303a48;box-shadow:none}
+.sidebar .nav button.active,.nav button:hover,.asset:hover,tr:hover td{color:#6cedb5;background:#1b4038}
+.hero{background:linear-gradient(110deg,#163e39,#1c2a3a);border:1px solid #265249}
+h1,h2,h3,strong,.asset h3,.metric b,.panel b,.scan-result-title{color:#f3f8fc}
+small,.field label,.panel p,.asset p,.pagehead p{color:#adc1ce}
+.eyebrow,.scan-result-grid b{color:#56deaa}
+input,textarea,select,button.secondary,.plain,th,.image,.scan-result-grid>div{color:#e1ecf2;background:#232e3a;border-color:#39495b}
+button:not(.plain):not(.secondary):not(.danger):not(.nav button){background:#46d39a;color:#07291e}
+.notice,.pill{background:#24394a;color:#c6e6fb}.pill.good{background:#173e33;color:#71e4ae}.warn,.notice.warn{background:#463620;color:#ffdc8d}.bad{background:#4e2732;color:#ffc5c5}
+.scan-finish{box-shadow:0 16px 60px #0009;border-left:5px solid #46d39a}
+
+.drive-detail{border:1px solid #426c91;background:#172534;border-radius:15px;padding:20px;margin:14px 0;color:#e8edf4}
+.drive-detail h2{font-size:24px;margin:0}.drive-detail h3{margin:12px 0 6px}
+.drive-detail .diag-id{font-size:32px;font-weight:750;color:#f4f9ff}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin:16px 0}
+.diag-cell{min-width:0;background:#202f3e;border:1px solid #354759;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.diag-cell b{display:block;font-size:26px;line-height:1.3;color:#f4f9ff}.diag-cell small{color:#b6c6d5}
+.diag-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.diag-facts div{min-width:0;overflow-wrap:anywhere}.diag-facts strong{display:block;color:#e8edf4}
+.diag-track{height:12px;background:#3d5060;border-radius:8px;overflow:hidden;margin:8px 0}.diag-track i{display:block;height:100%;background:#48d89b}
+.diag-photo{width:180px;height:145px;object-fit:contain;background:#101820;border-radius:10px;flex-shrink:0}
+.diag-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.diag-hero>div{flex:1;min-width:180px}
+.diag-note{color:#b6c6d5;font-size:12px;line-height:1.5;margin:8px 0}
+.dialog:has(.drive-detail){width:min(1100px,95vw);max-width:1100px}
+
+
+.photo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px}.photo-toolbar button.active{background:#48d89b;color:#102019}.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,80px),1fr));gap:5px;align-items:start}.photo-tile{padding:3px;min-width:0;background:#18222d;border:1px solid #364656;border-radius:5px;color:#e8edf4;text-align:left;overflow:hidden}.photo-tile:focus,.photo-tile.selected{outline:2px solid #48d89b;outline-offset:1px}.photo-tile img,.photo-placeholder{width:100%;height:var(--tile,80px);object-fit:contain;display:block;background:#0e151e;border-radius:3px}.photo-placeholder{display:flex;align-items:center;justify-content:center;color:#aebdcb;font-size:10px;text-align:center;padding:2px;overflow:hidden}.photo-name{display:block;font-weight:400;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10px;line-height:15px}.photo-grid.tiny .photo-name{display:none}.photo-large{display:block;max-width:100%;max-height:65vh;margin:12px auto;object-fit:contain}.photo-preview-note{font-size:12px;color:#b6c6d5;overflow-wrap:anywhere}.pc-card{padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px}.pc-card .pc-id{font-size:20px;font-weight:750}
+.compact-drive{padding:0;margin:6px 0;overflow:hidden}.compact-drive>summary{display:grid;grid-template-columns:18px minmax(70px,110px) minmax(100px,1fr) minmax(65px,100px) auto;align-items:center;gap:12px;padding:12px;cursor:pointer;list-style:none}.compact-drive>summary::-webkit-details-marker{display:none}.compact-drive>summary:focus-visible{outline:2px solid #48d89b;outline-offset:-2px}.disk-chevron{font-size:26px;line-height:1;transition:transform .15s}.compact-drive[open] .disk-chevron{transform:rotate(90deg)}.disk-ident,.disk-model{min-width:0}.disk-ident strong,.disk-model strong,.disk-ident small,.disk-model small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.disk-ident strong{font-size:19px}.disk-capacity{font-weight:700;text-align:right}.disk-details{padding:12px;border-top:1px solid #364656}.disk-details .partition{margin-top:10px}@media(max-width:720px){.compact-drive>summary{grid-template-columns:15px minmax(65px,85px) minmax(85px,1fr) auto;gap:7px}.disk-health{grid-column:3 / 5}.disk-capacity{font-size:12px}}
+.pc-unified{margin:10px 0;padding:14px}.pc-main{border:1px solid #4a7e75}.pc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}.pc-heading h2{margin:2px 0;font-size:18px}.pc-number{font-size:30px;line-height:1.15;font-weight:800;color:#72dbb2}.pc-checkin{text-align:right;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:44%}.pc-checkin small{display:block;width:100%}.pc-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}.pc-specs>div{padding:8px;background:#1a2835;border-radius:6px;overflow-wrap:anywhere}.pc-specs small,.pc-specs strong{display:block}.pc-subhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}.pc-storage-line{display:grid;grid-template-columns:minmax(85px,1fr) minmax(65px,.7fr) minmax(120px,1.3fr) auto;gap:8px;align-items:center;border-top:1px solid #364656;padding:9px 4px}.pc-storage-line small,.pc-storage-line strong{display:block;overflow-wrap:anywhere}.pc-linked-catalogs{padding:0 12px 10px}.pc-other{padding:0}.pc-other>summary{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer;list-style:none}.pc-other>summary::-webkit-details-marker{display:none}.pc-other[open]>summary>.disk-chevron{transform:rotate(90deg)}.pc-other>summary .pc-heading{flex:1}.pc-other .pc-number{font-size:22px}.pc-other .pc-heading h2{font-size:15px}.pc-other-body{padding:12px;border-top:1px solid #364656}@media(max-width:850px){.pc-storage-line{grid-template-columns:1fr 1fr}.pc-checkin{max-width:50%}.pc-other>summary{flex-wrap:wrap}}
+
+
+/* Independently scrolling sidebar and workspace; updater is a normal sidebar child. */
+html,body{width:100%;height:100%;overflow:hidden}
+.layout{height:100vh;height:100dvh;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.shell{min-height:0;min-width:0;overflow:hidden}
+.topbar{flex:0 0 62px}
+.main{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.sidebar{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px 14px 12px;gap:16px}
+.sidebar .brand{flex:none}
+.sidebar .nav{flex:none;min-height:0;gap:3px;overflow:visible}
+.sidebar .nav button{min-height:38px;padding:8px 11px;white-space:nowrap}
+.sidebar .sidefoot{flex:none;margin-top:auto;padding:8px 8px 0;line-height:1.35}
+.sidebar #gcUpdates{position:static!important;inset:auto!important;width:auto!important;max-width:none!important;flex:none;margin:0;box-shadow:none;padding:8px 10px;background:transparent;border:0;border-top:1px solid #303a48;border-radius:0}
+.sidebar #gcUpdates button{padding:7px 11px;margin:3px 0 0!important;width:100%;text-align:left;font-weight:500;background:#232e3a;color:#e1ecf2}
+.sidebar #gcUpdates #gcInstall{background:#46d39a;color:#07291e}
+.sidebar #gcUpdates #gcVersion{display:block;padding:0 2px 5px;font-size:11px;color:#adc1ce}
+.sidebar #gcUpdateText{overflow-wrap:anywhere;font-size:11px;line-height:1.3;margin-top:5px}
+@media(max-height:800px){.sidebar{padding:12px 10px 10px;gap:9px}.sidebar .brand{font-size:21px}.sidebar .brand small{margin-top:5px;font-size:10px}.sidebar .nav{gap:2px}.sidebar .nav button{min-height:32px;padding:5px 10px}.sidebar .sidefoot{font-size:11px;padding-top:6px}.sidebar #gcUpdates button{padding:5px 7px}}
+@media(max-height:680px){.sidebar{padding:8px;gap:6px}.sidebar .brand{font-size:19px}.sidebar .brand small{margin-top:3px}.sidebar .nav{gap:1px}.sidebar .nav button{min-height:29px;padding:4px 8px;font-size:12px}.sidebar .nav svg{width:16px;height:16px}.sidebar .sidefoot{font-size:10px;padding-top:4px}.sidebar #gcUpdates{padding:5px 8px}.sidebar #gcUpdates button{padding:4px 6px}}
+.newly-connected{outline:2px solid var(--accent,#57e6ad);outline-offset:-2px}.newly-connected .disk-ident:after{content:'NEW DRIVE';display:block;color:var(--accent,#57e6ad);font-size:10px;font-weight:750;letter-spacing:.5px}
+.drive-stat-grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}.drive-stat-grid .metric strong{font-size:clamp(24px,2.4vw,38px);font-variant-numeric:tabular-nums}.drive-stats-source{font-size:12px;padding:8px 0;color:var(--muted);margin-bottom:8px}.drive-stat-bar{height:18px}.drive-stat-table{overflow-x:auto}.drive-stat-table table{min-width:1000px;width:100%;border-collapse:collapse}.drive-stat-table th,.drive-stat-table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line,#34414a);white-space:nowrap;font-variant-numeric:tabular-nums}.drive-stat-table td small{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis}.drive-stat-table th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.stats-hero,.stats-util{display:flex;align-items:center;gap:28px;padding:24px;background:linear-gradient(115deg,#203a46,#192630);border:1px solid #354759;border-radius:14px}.stats-hero-copy{flex:1;min-width:0}.stats-hero-copy h2{font-size:clamp(28px,4vw,48px);font-weight:750;line-height:1.2;margin:8px 0}.stats-hero-copy h2 span{font-size:clamp(15px,2vw,25px);font-weight:500;color:#b6c6d5}.stats-ring{width:142px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#48d89b var(--progress),#3d5060 0);padding:11px;display:grid;place-items:center}.stats-ring>div{display:grid;place-content:center;text-align:center;background:#192630;border-radius:50%;width:100%;height:100%}.stats-ring b{font-size:30px;color:#f4f9ff}.stats-ring small{color:#b6c6d5}.stats-tile-label{display:flex;align-items:center;gap:8px}.stats-tile-label svg{width:20px;height:20px;fill:none;stroke:#48d89b;stroke-width:1.6;stroke-linejoin:round}.stats-tile b{font-size:clamp(24px,2.4vw,36px);font-variant-numeric:tabular-nums;letter-spacing:-.6px;margin:6px 0}.stats-tile>small{display:block;font-size:11px}.stats-drive-row{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(90px,.8fr) minmax(130px,1fr) minmax(180px,1.6fr) minmax(120px,1fr);gap:14px;align-items:center;background:#202f3e;border:1px solid #354759;border-radius:12px;padding:16px}.stats-drive-row b{display:block;font-variant-numeric:tabular-nums;color:#f4f9ff;font-size:17px}.stats-drive-id{font-size:22px;font-weight:750;color:#48d89b!important;padding:0!important}.stats-row-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats-toolbar{background:transparent}.stats-drive-row .diag-note{margin:4px 0}.stats-hero .spread,.stats-util .spread{background:transparent}@media(max-width:1050px){.stats-drive-row{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-row-counts{grid-template-columns:repeat(4,minmax(0,1fr));grid-column:1/-1}}@media(max-width:700px){.stats-hero,.stats-util{flex-wrap:wrap}.stats-ring{width:110px}.stats-ring b{font-size:23px}}
+.stats-archive-photo{width:144px;height:192px;object-fit:contain;border:1px solid #354759;border-radius:10px;flex-shrink:0;background:#101820}@media(max-width:1000px){.stats-archive-photo{width:96px;height:128px}}@media(max-width:700px){.stats-archive-photo{width:72px;height:96px}.stats-hero{gap:14px}}
+.overview-archive{margin-bottom:19px}.overview-archive-tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.overview-archive-tiles .stats-tile{padding:10px}.overview-archive-tiles .stats-tile b{font-size:clamp(20px,2vw,28px)}.overview-archive .stats-archive-photo{align-self:center}
+.thumb-availability{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}.thumb-availability small{font-size:11px}
+
+.dialog:has(#inventoryLightbox){width:min(1100px,95vw);max-width:1100px}
+.inventory-lightbox-header{justify-content:space-between;align-items:center}
+.inventory-lightbox-stage{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.inventory-lightbox-image{min-width:0;min-height:110px;display:grid;place-items:center}
+.inventory-lightbox-image .photo-large{max-width:100%;max-height:65vh;object-fit:contain;margin:0}
+.inventory-lightbox-image [hidden]{display:none!important}
+.inventory-photo-arrow{min-width:48px;min-height:56px;font-size:26px;line-height:1;padding:8px;color:#ecf5f2}
+.inventory-photo-arrow:disabled{opacity:.32;cursor:default}
+.inventory-photo-arrow:focus-visible{outline:2px solid #72dbb2;outline-offset:2px}
+@media(max-width:700px){.inventory-lightbox-stage{grid-template-columns:35px minmax(0,1fr) 35px;gap:4px}.inventory-photo-arrow{min-width:35px;padding:4px;font-size:22px}}
+.gc-request-dialog{box-sizing:border-box;width:min(650px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--line,#567067);border-radius:14px;background:var(--surface,var(--paper,#fff));color:var(--ink,inherit);font:inherit;z-index:99999}.gc-request-dialog::backdrop{background:#071711bb}.gc-request-dialog h2,.gc-request-dialog h3{margin:10px 0}.gc-request-dialog p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.gc-request-dialog label{display:block;margin:12px 0}.gc-request-dialog input:not([type=checkbox]),.gc-request-dialog select,.gc-request-dialog textarea{display:block;width:100%;margin:6px 0;box-sizing:border-box}.gc-request-dialog textarea{resize:vertical}.gc-request-dialog button{min-height:42px;margin:4px 0}.gc-request-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gc-request-card{border:1px solid var(--line,#567067);padding:12px;border-radius:10px;margin:12px 0}.gc-request-dialog [hidden]{display:none!important}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand">The Gilbert<br>Collective<small>EVERYTHING ACCOUNTED FOR.</small></div><div class="nav" id="nav"></div><button id="requestsNav" class="secondary" style="margin:8px 0">Family Requests</button><div class="sidefoot"><span id="sidepc">Desktop workspace</span><br>Private · Local network</div></aside><section class="shell"><header class="topbar"><strong id="crumb">Workspace / Overview</strong><div class="right"><span class="statusline" id="connection"><i class="dot"></i>Local catalogs ready</span><button class="secondary" onclick="go('sync')">Sync center</button></div></header><main class="main" id="main"><div class="empty">Starting your workspace…</div></main></section></div><div id="toast" class="toast"></div><div id="modal"></div><div id="scanFinish" aria-live="polite"></div><script>
+const $=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), N=n=>Number(n||0).toLocaleString(), GB=n=>n==null?'—':n>=1e12?(n/1e12).toFixed(2)+' TB':(n/1e9).toFixed(1)+' GB';const icons={overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',inventory:'M3 7l9-4 9 4v11l-9 4-9-4z M3 7l9 4 9-4 M12 11v11',register:'M3 7h5l2-3h4l2 3h5v14H3z M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0',computers:'M3 3h18v13H3z M8 21h8 M12 16v5',drives:'M3 5h18v14H3z M3 13h18 M7 16h1 M11 16h1',files:'M3 5h7l2 3h9v12H3z',sync:'M20 7a9 9 0 0 0-15 1 M20 3v5h-5 M4 17a9 9 0 0 0 15-1 M4 21v-5h5',settings:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',labels:'M3 8h18v10h-4 M7 18H3 M7 3h10v5 M7 14h10v7H7z',locations:'M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'};
+const nav=[['overview','Overview'],['inventory','Inventory'],['register','Register item'],['locations','Locations'],['computers','Computers'],['drives','Drive Studio'],['drivestats','Drive Stats Central'],['files','File Explorer'],['labels','Labels & printing'],['sync','Synchronization'],['settings','Settings']];let saveBusy=false,aiObjects=null,editFresh=null,editNotice="";let settings={},hw={pc:{},disks:[]},catalogs=[],items=[],cats=[],current='overview',job={},syncState={},selectedCatalog='',filter='all',folder='',offset=0,query='',edit=null,selectedItem=null,photos=[],inventoryReady=false,viewToken=0;
+let gridRun=0,detailRun=0,detailOpen=false,photoQueue=[],photoBusy=false,inventoryObserver=null;const photoCache=new Map();let photoCacheBytes=0;const PHOTO_CACHE_LIMIT=32*1024*1024;
+const api=(name,...a)=>window.pywebview.api[name](...a);function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',6500)}function err(e){return e?.message||String(e)}function icon(n){return `<svg viewBox="0 0 24 24"><path d="${icons[n]||icons.inventory}"/></svg>`}function page(k,title,sub,action=''){return `<div class="pagehead"><div><div class="eyebrow">${E(k)}</div><h1>${E(title)}</h1><p>${E(sub)}</p></div>${action}</div>`}function metric(v,label,sub=''){return `<div class="metric"><small>${E(label)}</small><strong>${E(v)}</strong><small>${E(sub)}</small></div>`}function pill(s,w=''){return `<span class="pill ${w}">${E(s)}</span>`}function renderNav(){$('nav').innerHTML=nav.map(([k,v])=>`<button class="${k===current?'active':''}" onclick="go('${k}')">${icon(k)}${E(v)}</button>`).join('');$('crumb').textContent='Workspace / '+nav.find(a=>a[0]===current)[1];$('sidepc').textContent=(settings.pc_id||'Unassigned PC')+' · '+(hw.pc?.hostname||'Local workstation')}
+function render(){renderNav();({overview,inventory,register,locations,computers,drives,drivestats,files,labels,sync:syncPage,settings:settingsPage}[current]||overview)()}function go(k){const changed=current!==k;clearPhotoRequests();fileRun++;closeModal();gridRun++;photoQueue=[];current=k;viewToken++;if(k==='register'){edit=null;photos=[];aiObjects=null;editFresh=null;editNotice=''}render();if(changed)$('main').scrollTop=0;if(k==='drives'&&changed)hardwareRefresh(true);if(['inventory','locations','labels','computers','drivestats'].includes(k)&&!inventoryReady)refreshInventory()}
+let inventoryRefreshBusy=false;function applyInventory(d){const was=JSON.stringify(items.map(i=>[i.id,i.photo_refs]));items=d.items||[];cats=d.categories||cats;if(was!==JSON.stringify(items.map(i=>[i.id,i.photo_refs])))clearPhotoCache();inventoryReady=!d.offline;$('connection').innerHTML=d.offline?'Offline / cached inventory':'<i class="dot good"></i>Inventory connected'}
+async function refreshInventory(){if(inventoryRefreshBusy)return;inventoryRefreshBusy=true;try{const cached=await api('inventory_cached');if(cached.items?.length&&!items.length){applyInventory(cached);if(!detailOpen&&['inventory','locations','labels','overview','computers','drives','drivestats'].includes(current))render()}const d=await api('inventory');const changed=JSON.stringify(items)!==JSON.stringify(d.items)||inventoryReady===!!d.offline;applyInventory(d);if(changed&&!detailOpen&&['inventory','locations','labels','overview','computers','drives','drivestats'].includes(current)){if(current==='inventory'&&$('igrid'))inventoryGrid();else render()}}catch(e){inventoryReady=false;$('connection').textContent='HA unavailable · cached inventory';if(!items.length)toast(err(e))}finally{inventoryRefreshBusy=false}}
+function archivePhoto(){return "<img class=\"stats-archive-photo\" src=\"data:image/webp;base64,UklGRkAPAABXRUJQVlA4IDQPAABwTgCdASqQAMAAPzmItlOvKSSisBWtmeAnCWUA0NSKeYH4V39/n2xMNydp8waGOyuVoo8j4Vf27/0n80ncRvoN4hGmIciJJuMdCzpEcyFIxEavn1Ssa2VWEHzD79aYxk+yg1t7CeuvILMzu5vgBMIssQtTzgb33bOBWweXEnCo/vJayLpXG8MUdjUPPrMofac5337MIgkqt90MSmbZz4Tdn2bRj3lRIKL3IKVKL1omvJSZHiFUcJeKfq4bmnvV0TJjg2wA6PULJvXCS09iKlJYQP17IsLqiyEpjmynNIoOFy0aMUddxVm1k4MmBt9sD+wjbBrjLqbB5z7+fbThj3MVH+KswrwP2UwOVO1VbP2HhfRriCpJvfTXuyZdrzaRjAwzwabI5ur21zel22bOdRMqS7HI1UE72sH3XmWVEAcLN+2LNZvWvDDEf1JFhOpW1ZksPS7rfoi1wW6e2rZrBxUDDmiwZwbvEGYDEblygEwmq595VHP7+qfV6KMnbj+HPK8Y3a6IWw6OgO7BfNbgrG7J0Jiyo5wtbaIpm1MN/QA5n4i3xrDaobYukYpw4zhCOTWt3KQr3acIitYeLxExJrow21ogSVvdugGXhVyIjC6/viS4QlXKT48ojyFgLw0hfYKGuDcO6yLVYOiF2LKeouv2r2H3w4gBqvFxR9rFxo8WcbNm7q8/sD/GLPn6TFgX5HUigaJt4Do+tYv/Ar2vpNNLkzyZoZxIyIyXRF0cuajEKaiIESkIbfknJNLIFKQ8bxpLtvW6fKRH6bAGsk900L7YJxWIcznUV/aerEtUyhQYja9Exdm2EDzMPfw8EF2i97sf32qcH/4v2XdqMYAAvvRwHvNoke+Sp8+0JSUo+XLNcfBmH+jMcG0YCamztG0n7VpLwoAomRKz1jUWtqBBrRd0IgErX8duodD8g8xiBJjzUJxQrQgnrpzZ3vGGj/nMDQY57hx/c1HSnvYbMRIoqCJ7iehdiBc1/4N7opTI5fZraMOQ5Vi5L4p6f9foMQdfxlF+Gpk5LX6IsklkmXPJDwLD21fogynRpvoVhGbiGWd/Bgkiz84HfnWjseKiJstx3vlnHWUwOOkTi75TrS0ef/5Fmd+Tx0wfQL/uT1iP8t3ykjGrTnxTf0GVwPGr69FiU8CnDcsNS54RKgu1L1vjGrOtnP7KDP8QjVDmq/pN2DveetjEW8UonaYSgoVquhqAjoNeR0MzbMzWylDxaQU2rwbMs2Ofj9D/6I3uwwcKGudQLx3LScQ9yyWjIfNu0943k2fAaU4p+v8o1ZrwlImhBcsFy9eaogripQbWpdqMglP0eP6VL5kpwt5aEYxAa7vf8jX8AqNw00AHUCV6FfvS2aeuXqcFWxAaBYHBtoavCR5l7fxyjQEYIIZ8jdD8WK4VirNFZINdtH/LcCwtBZ1h64/Q0UiZsjzNmVlrAk5qW0XveU8VNTKSO0RwJHcmmNLoNcFDt3FvZzzuTzO6ln5+mKmo2BNav3flyo4ipiCzYiRHEsihJxKQbCNji2zROG57UMkABFZZUUk0XquxpA1Ha/oDqbfU7ypYicJle4tOk2gxesutMHCqq0LjDzkr+CDrmOlq3w9maMiJ2nQCnDBkwJtCpZA1X9WbpS9JrBf/9/s/ZTtgLvN4NOlkW/+hq6X0MaTpgr9wW6H1AOgV4dNhbA7BE8HMGEiWsSybXHgw8gOzivQCYMrm456Kb3cZhR4hS9DG3HA3NTITPvqEo5939gzPEbGFt79ntQUrtPabIPqKHdakRFVDm4AYoKwLNu6iWS/VkX8FJ6FTDC5uCMlp7cMwNtT+xM2obQnQUMrrANFJfiKP6P638sRZRHoyG63thTWwXyx+GpHFDCcOhuXffN0Pz+ujY5YApXmR0t8UkjeBzbNo5ptTH0RYMR0z+yCCwZ0VCotwAWg0jmMKCRimgF9uNzgY6UiOzRwd0kDRSzplfFoSB0kHmdjBAPGOHILaP+KymGzqNDNhkv6FU9GHjuyC6rnkgukoOjkiOr3xZ1WPRFNaHQ8s6noUrfjyW5VvhHRwfDLPxaBthfxVTKSHJm/UAzRGB1oFst5egAUIiFGJCpLmZgI0UwbedkBk7l1uu28oWRhNAi9EAO4op2AMewGiLBR3uJfJ3t8FphUpSMTxRFIcWa8f2O6o5IdSY2geB9PFPT3G4gPIoHgL1kyt3oE5ITLqjn+Yvso1ydqgqun6yRpGSWYqF/umjewRgDDv5DlPAIRxiEMPWF2uwq4uAdnyS4pDU4k34/5bWUYEj/i56MpGXo9/ihZFUf/C2ImQ332F8Epj9z0nbRg41jjlR8KnXCvHRD58HmKBJ33gJHym2c1zmuP/x0z2j/gz3cduKlQPnZr7bbFL0OgZ8NVnnswRb3gEoFI7AVi1WxBAlRUbwEJ4JnPXz3YnSIvUSLSj4+eIf1zpVx9f/X7Q1iKTZv+z57pEZVtbrfBD3FIu+EDjZAiUXAiPZX0aPAzZl87U4Zno0hZkVhsf3Dc96Z/vVr6GsAnrBPT8zV+tETd9E+zASlu395q4pEN3qRJt8AcgkP1XS1jRBvOudi37RnuwSzl1SJdo+O3VtnwOPZyYvzuN5pQt9l5BoU9iLDTfzYoFhgKolRVQFDSga+cQe7kXi0DR4gjzMKj4U4CJPuWlwepHP9Hk3yYAWHx4Qf+FeQBIIKzSwZT9KXeQVXmfvRQZiweLKfpaF/5HQipOk47V7c/Or31U+R+drYV2sF5spP0GbCQVWfzldS+VPjPflHiUjDZVCEYrGGWIFuk7Rw725nuaa4TvOe/qTctzBCMQ6HXZGn8VtQq19oPxGSokTtuFuMnVKwAfaifCmSc36kT7GK0tyjhvwHfk5a2HMRtfvOL/pQGct+LFPfVHYW13n9i6EhxNMgj/oQ1UgyL0LJ4hCXm1lOl+EE66pnnKRlZfK3FwBBzvhLlxaraZvXC94kcF4nd4OpoapMJFh7Ft80xFh+srmkB710+G/I4qQr7bTQLebPC2/8fNetGRCVj5ZLcPOEPAuAw0x3WGHux0RAsyKYV7cGC5ABTCYHDAN6r0/F2HS+xcS+BuyzD+I0a3l7Ru6PSPVGzU/lwAX6YxNpIl1s4fYkQY03qqjvf4s7afSXDr4dwDqvxk3HJy+eEgOml5eU0XVyQpKaWzIddX4QNX7pacADebhrzwKUGpH59Oe6aHsWXzKy1kn9d6XvdWmV6GeZqgZL2UAETlEDs/hKIo+6yDDG7G7sNc7liJ9W+C3fhBpR+TjKRdFuKi8dSpSK829WjdBz0m/sCr5HqL6gjpM41ZZ4a+2+CMujHcMRo6xrAqwQKjfY9NM4JmYEtCANpCEv6TtPmePHBc5egERJfn+EGKM3aTnXcjorBOd0Tvy2jMKcD4MHKx03QxTJgaiV5X9/2Pg8QZF/YL8xnyI/iTNoOIBoCFMyZfricQvd+H0+v8S/09UphsDMcRzc0jKcZgITZAFsfNfln7MqvFcfX6TzBCIFMIb6qD0dcuVADDVOwtKWXZPW4ocBGFeXUdAsjn0sd0I2jziVpE0cI4MGFOL6eeSEgFuuH/VTODYtKAopunJdyhzdY1xShO4cHm/VFvq9wkKW539X75YNUj1vBqVyKdPEFKg28oLAHX1oSlL0r+6Xy6iJb3mDghRKe8n9KGAFzPq3lggUbN7l7a4LE/GxoLTaTQKltNuf6S4mlJP0FK3RqJtEAo0FCLsUG+LMCzE2reVSXt9Y8j97FUxbI55bZ0plhICo5M1NrACyY9kDysP64jXtqLJvVoJr6pX9XlLeMHgSNyVhZ/X8mnUUmXOboe466lytskjGLuPftTVYH/p8QYLls3HyYhMCMnsUYy268qfbW5but7neIQDVFdzQBnFb5kZkKzyM5IiRq6nuhvtMeYwArkp8iBn72jTtOH9YwwOFhOvP9ODHxXIYyBMbcuFgfd0FC1nnFOWixBzhIipuZD+aq4N77u41F2GhkktOlJmTSSlHVQ2xAcBLs7psoR7CXUlhy7ZyOR6VYAthOXAogLnpgy3LgMPlemBmCSoOxFY5SRTnVYYjwreX7dIpWZwFy13ldmivxLY9SSAn1drJCpZDqu5vF6zJD/Q1ZqWf4TiVQT25rjFkSpKx1XweMzCk5jSXLQiB7+OSY1OKDp4Yma5ECTUsCpLhsvUmrhnHCa9+7SSLvnSHQqZH9Zf2mZpxrv8CanA/WR+8bXXcokNLIDFx7yZox24Leof1SoSotYSCMScicYVLTnJVpLQrGUM9eikbtToswTRTDMUulb0dCHCl11C2tCEYUjU/Q3Gs9PSpvE60VOhhFgFcLVGf4/fsJKVbxUq1rMYvGpli/dYwQp4kXUzTzX6xBs6dqT2o7CYGjZReHnW5NPRlxBlB3cm3I5zW55SJrTEuprCzr2Aa6z0C9EPMInLY5mgu5/ANpXtBi1A+v/OAon0aLk4B0XbMFpmsA5VfVkwHII58eI537qrWYaF76e9Hfg36IFqUh2BEU/B/ofLTOYtkj9BYrGb+rzfyAnzCDykIlcHTH3i491rWvONikJMlOo5qQ3or2YIb7V376SShjl1JZ+JSGQWwbl/eXyMwev5mxSYKwcVhpyAn7qeMRhMrK0/SEeH6L8BUDbsuOt9rsobZF5XC8UvVEAAsn8/GacIrzoRqPK3HZyNv5rdAit0DlntssdFyA0BkU/Nru9dWay1JFgOxiMcsmchU1R/TMbEzsBFVHnjliBpUJ20PgdjNdJsrB3AZVRfQ+6x1Rg27yQCouhHcbLLG9NCWZBe267MlDAMDlRiTiEYaL1jUhjlpNujSm8rikv1N+tVhT0G+95jCSrBHcT1XLrI4vusmLyHYBGoR+jrj8zQxEqjJlPuxSRoOYLoZM3p6P6WIxebPbebBFkNvNdZAASWh8IK5698q4P+BG6wbM0+e2oDqPGgtYfdWxMyXMUnP2uQiFcNKrYmJaEXpDa3du0wwfBNl1yLvDxbt2k0A2bhPULlLs3FwMAg9Bj/6sWgZYM1RNXZMuoP7T9O2PQeDftmBgVsbopXbFfRGcUF7NJGLmIbqJUrj2KFYPb2XgDSelgb5e9GlLduJbz9wNSBn0OY9eMyPK5uuvXdc0AVEXS8FcgWYmS+MLHFiXJWlynWYiTdasnBAQ0JudbIdU+TquCFY98APDVm8H3urk72vsUcAAA\" width=\"144\" height=\"192\" alt=\"Collection of hard drives\">"}
+function overviewArchive(){
+ const d=computeDriveStats(items),known=d.total>0,percent=known?100*d.scanned/d.total:0;
+ const source=inventoryReady?'HA-confirmed inventory':items.length?'Cached inventory · may be out of date':'Shared inventory not loaded';
+ return '<div class="stats-hero panel overview-archive">'+archivePhoto()+'<div class="stats-hero-copy"><div class="eyebrow">DIGITAL ARCHIVE</div><h2>'+E(known?N(d.scanned)+' / '+N(d.total):'—')+' <span>drives scanned</span></h2><div class="diag-track" role="progressbar" aria-label="Archive progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><i style="width:'+percent+'%"></i></div><p class="diag-note">'+E(known?N(d.total-d.scanned)+' remaining · '+N(d.partial)+' with warnings':'Drive totals unavailable')+' · '+E(source)+'</p><div class="diag-grid overview-archive-tiles">'+statsTile('Total capacity',d.capacityKnown?statsTB(d.capacity):'—','Registered physical drives','storage')+statsTile('Available space',d.measured?statsTB(d.free):'—','Measured on '+d.measured+' drives','storage')+statsTile('Files',d.coverage.files?N(d.counts.files):'—','Accepted scan reports','files')+'</div><button onclick="go(\'drivestats\')">Drive Stats Central →</button></div>'+statsRing(percent,known?percent.toFixed(1)+'%':'—','Scanned')+'</div>';
+}
+function overview(){let p=hw.pc||{}, latest={};for(let r of catalogs){let key=r.asset_id+'|'+(r.volume_letter||'?');if(!latest[key])latest[key]=r}let r=Object.values(latest),sum=k=>r.reduce((a,x)=>a+Number(x.counts?.[k]||0),0);$('main').innerHTML=page('Your family workspace','Everything in its place.','One home for your possessions, equipment and digital memories.')+overviewArchive()+`<div class="hero"><div class="eyebrow">CURRENT WORKSTATION</div><h2>${E(p.model||'Your computer')}</h2><small>${E([settings.pc_id,p.hostname,p.os].filter(Boolean).join(' · '))}</small><div class="stats"><div><small>Connected drives</small><b>${hw.disks?.length||0}</b></div><div><small>Physical capacity</small><b>${GB((hw.disks||[]).reduce((a,d)=>a+Number(d.size||0),0))}</b></div><div><small>Installed RAM</small><b>${GB(p.ram)}</b></div></div></div><div class="grid">${metric(N(sum('photos')),'Photos','Latest catalog per asset/volume')}${metric(N(sum('videos')),'Videos','Indexed entries')}${metric(N(sum('documents')),'Documents','Indexed entries')}${metric(N(catalogs.length),'Saved scans','Available offline')}</div><div class="section"><div class="sectionhead"><h2>Recent drive activity</h2><button class="secondary" onclick="go('files')">Explore files</button></div><div class="panel stack">${catalogs.slice(0,5).map(x=>`<div class="spread"><div><strong>${E(x.asset_id)} · ${E(x.model)}</strong><br><small>${E(x.created)} · ${N(x.counts?.files)} files</small></div>${pill(x.status,x.status==='partial'?'warn':'')}</div>`).join('')||'<div class="empty">No scans yet.</div>'}</div></div><div class="section"><div class="sectionhead"><h2>Needs attention</h2><button class="secondary" onclick="go('sync')">Review sync</button></div><div class="panel">${E(syncState.error||((syncState.rows||[]).filter(x=>x[2]!=='accepted').length+' scan reports awaiting confirmation or review'))}</div></div>`}
+// Shared totals use one accepted summary per physical HD asset, never catalog copies.
+function computeDriveStats(assets){
+ const unique=new Map();
+ for(const i of assets||[])if(i.category==='Hard drive'&&/^HD-\d{3,}$/.test(i.id))unique.set(i.id,i);
+ const keys=['files','folders','empty_folders','photos','videos','documents','other','bytes','errors','skipped_links'];
+ const result={total:unique.size,scanned:0,measured:0,capacityKnown:0,capacity:0,measuredVolume:0,free:0,used:0,partial:0,healthy:0,attention:0,unknownHealth:0,counts:Object.fromEntries(keys.map(k=>[k,0])),coverage:Object.fromEntries(keys.map(k=>[k,0])),rows:[]};
+ const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+ for(const i of unique.values()){
+  const r=i.latest_scan||null,actual=r?.capacity_bytes,nominal=nominalCapacity(i.capacity);
+  const capacity=valid(actual)&&actual>0?actual:nominal>0?nominal:null;
+  if(capacity!==null){result.capacity+=capacity;result.capacityKnown++}
+  const total=r?.volume_total_bytes,free=r?.volume_free_bytes;
+  const measured=valid(total)&&total>0&&valid(free)&&free<=total&&(!capacity||total<=capacity*1.01);
+  const health=String(r?.health||'Unknown'),h=health.trim().toLowerCase();
+  if(['healthy','good'].includes(h))result.healthy++;else if(!h||['unknown','unavailable','n/a'].includes(h))result.unknownHealth++;else result.attention++;
+  if(r){result.scanned++;if(r.status==='partial')result.partial++;for(const k of keys)if(valid(r.counts?.[k])){result.counts[k]+=r.counts[k];result.coverage[k]++}}
+  if(measured){result.measured++;result.measuredVolume+=total;result.free+=free;result.used+=total-free}
+  result.rows.push({item:i,report:r,capacity,estimated:capacity!==null&&!(valid(actual)&&actual>0),measured,free:measured?free:null,used:measured?total-free:null,health});
+ }
+ result.rows.sort((a,b)=>a.item.id.localeCompare(b.item.id,undefined,{numeric:true}));
+ return result;
+}
+function statsTB(n){return Number.isFinite(n)?(n/1e12).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' TB':'—'}
+function statsSize(n){return !Number.isFinite(n)?'—':n>=1e12?statsTB(n):GB(n)}
+let driveStatsFilter='all',driveStatsSort='id',driveStatsQuery='';
+function statsTile(label,value,sub,kind='disk'){
+ const paths={disk:'M4 5h16l2 11v3H2v-3L4 5z M5 16h1 M9 16h1',files:'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7',photos:'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.01',videos:'M3 5h13v14H3z M16 10l5-4v12l-5-4',folders:'M2 6h8l2 3h10v11H2z',health:'M3 12h4l3-7 4 14 3-7h4',storage:'M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1'};
+ return '<div class="diag-cell stats-tile"><div class="stats-tile-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[kind]+'"/></svg><small>'+E(label)+'</small></div><b>'+E(value)+'</b><small>'+E(sub)+'</small></div>';
+}
+function statsRing(value,label,detail){
+ return '<div class="stats-ring-wrap"><div class="stats-ring" style="--progress:'+Math.max(0,Math.min(100,value))+'%"><div><b>'+E(label)+'</b><small>'+E(detail)+'</small></div></div></div>';
+}
+function selectStatsRows(rows,mode,sort,query){
+ const q=String(query||'').trim().toLowerCase();
+ return rows.filter(x=>(mode==='all'||mode==='remaining'&&!x.report||mode==='scanned'&&!!x.report||mode==='warnings'&&(x.report?.status==='partial'||!['healthy','good','unknown','unavailable','n/a',''].includes(x.health.trim().toLowerCase()))||mode==='unmeasured'&&!x.measured)&&(!q||[x.item.id,x.item.name,x.item.brand,x.item.model,x.item.capacity,x.health].join(' ').toLowerCase().includes(q))).sort((a,b)=>{
+ const n=x=>sort==='capacity'?x.capacity:sort==='free'?x.free:sort==='files'?x.report?.counts?.files:null;
+ if(sort==='recent')return String(b.report?.created||'').localeCompare(String(a.report?.created||''));
+ if(sort!=='id')return (n(b)??-1)-(n(a)??-1)||a.item.id.localeCompare(b.item.id,undefined,{numeric:true});
+ return a.item.id.localeCompare(b.item.id,undefined,{numeric:true});
+ });
+}
+function renderStatsRows(){
+ const el=$('driveStatsRows');if(!el)return;
+ const rows=selectStatsRows(computeDriveStats(items).rows,driveStatsFilter,driveStatsSort,driveStatsQuery);
+ el.innerHTML=rows.map(x=>{const i=x.item,r=x.report,used=x.measured?100*x.used/(x.used+x.free):0;
+ return '<article class="stats-drive-row"><div><button class="plain stats-drive-id" data-stat-asset="'+E(i.id)+'">'+E(i.id)+'</button><div class="diag-note">'+E(i.name||i.model||'')+'</div><small>'+E([i.brand,i.model].filter(Boolean).join(' · '))+'</small></div><div><small>Capacity</small><b>'+E(statsSize(x.capacity))+'</b><small>'+E(x.estimated?'Registered estimate':'Physical capacity')+'</small></div><div class="stats-row-space"><small>Volume space</small><b>'+E(x.measured?statsSize(x.free)+' free':'Not measured')+'</b><div class="diag-track"><i style="width:'+used+'%"></i></div><small>'+E(x.measured?used.toFixed(1)+'% used':'Usage unknown')+'</small></div><div class="stats-row-counts">'+[['Files','files'],['Photos','photos'],['Videos','videos'],['Docs','documents']].map(([l,k])=>'<div><small>'+l+'</small><b>'+E(diagCount(r?.counts?.[k]))+'</b></div>').join('')+'</div><div>'+pill(r?r.status==='partial'?'Partial scan':'Scanned':'Not scanned',!r||r.status==='partial'?'warn':'')+'<div class="diag-note">'+E(x.health)+' · '+E(r?scanDate(r.created):'No accepted scan')+'</div>'+thumbnailAvailability(i.id)+'</div></article>';
+ }).join('')||'<div class="empty">No drives match this view.</div>';
+ $('driveStatsCount').textContent=N(rows.length)+' of '+N(computeDriveStats(items).total)+' drives';
+ for(const b of el.querySelectorAll('[data-stat-asset]'))b.onclick=()=>openItem(b.dataset.statAsset);
+}
+function drivestats(){
+ const d=computeDriveStats(items),known=d.measured>0,percent=known?100*d.used/d.measuredVolume:0,scanPercent=d.total?100*d.scanned/d.total:0,coverage=k=>d.coverage[k]+' of '+d.total+' drives reported',count=k=>d.coverage[k]?N(d.counts[k]):'—';
+ const pending=new Set((syncState.rows||[]).filter(r=>r[2]!=='accepted'&&/^HD-\d{3,}$/.test(r[0])).map(r=>r[0])).size;
+ const cards=statsTile('Total hard drives',N(d.total),'Registered physical HD assets')+statsTile('Total storage capacity',d.capacityKnown?statsTB(d.capacity):'—',d.capacityKnown+' of '+d.total+' known · includes estimates','storage')+statsTile('Total available',known?statsTB(d.free):'—','Measured free space · '+d.measured+' drives','storage')+statsTile('Total used',known?statsTB(d.used):'—','Measured occupied space · '+d.measured+' drives','storage');
+ const files=[['files','Files','files'],['photos','Photos','photos'],['videos','Videos','videos'],['documents','Documents','files'],['folders','Folders','folders'],['empty_folders','Empty folders','folders'],['other','Other files','files']].map(([k,l,ic])=>statsTile(l,count(k),coverage(k),ic)).join('')+statsTile('Indexed file size',d.coverage.bytes?statsSize(d.counts.bytes):'—',coverage('bytes'),'storage');
+ $('main').innerHTML=page('Digital archive','Drive Stats Central','Your entire registered hard-drive collection, across every workstation.','<div class="row"><button class="secondary" onclick="go(\'drives\')">Drive Studio</button><button class="secondary" onclick="refreshInventory()">Refresh totals</button></div>')+
+ '<div class="drive-stats-source '+(inventoryReady?'':'warn')+'">'+E(inventoryReady?'Home Assistant inventory · accepted scan summaries':items.length?'Cached inventory · may be out of date':'Waiting for shared inventory · totals unavailable')+'</div>'+
+ '<div class="stats-hero panel">'+archivePhoto()+'<div class="stats-hero-copy"><div class="eyebrow">ARCHIVE PROGRESS</div><h2>'+N(d.scanned)+' <span>of '+N(d.total)+' drives scanned</span></h2><div class="diag-track" role="progressbar" aria-label="Drives scanned" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+scanPercent+'"><i style="width:'+scanPercent+'%"></i></div><div class="spread"><small>'+N(d.total-d.scanned)+' remaining</small><small>'+N(d.partial)+' with warnings</small></div><p class="diag-note">Accepted by Home Assistant · partial scans shown separately.</p><button class="secondary" id="statsRemaining">Show unscanned drives</button></div>'+statsRing(scanPercent,d.total?scanPercent.toFixed(1)+'%':'—','Scanned')+'</div>'+
+ '<div class="diag-grid drive-stat-grid">'+cards+'</div><div class="stats-util panel"><div class="stats-hero-copy"><div class="eyebrow">STORAGE UTILIZATION</div><h2>'+E(known?statsTB(d.used):'—')+' <span>used</span></h2><div class="diag-track"><i style="width:'+percent+'%"></i></div><div class="spread"><small>'+E(known?statsTB(d.free)+' available':'Free unknown')+'</small><small>'+d.measured+' / '+d.total+' measured</small></div><p class="diag-note">Latest accepted scanned volume per drive; other partitions and unscanned space are not assumed empty.</p></div>'+statsRing(percent,known?percent.toFixed(1)+'%':'—','Used')+'</div>'+
+ '<div class="section">'+thumbnailLibraryPanel()+'</div><div class="section"><h2>Digital collection</h2><div class="diag-grid drive-stat-grid">'+files+'</div></div>'+
+ '<div class="section"><h2>Drive processing &amp; health</h2><div class="diag-grid drive-stat-grid">'+statsTile('Scanned',d.scanned+' / '+d.total,'Accepted by Home Assistant','disk')+statsTile('Not scanned',N(d.total-d.scanned),'No accepted scan','disk')+statsTile('Partial scans',N(d.partial),'Some entries not indexed','files')+statsTile('Sync attention',N(pending),'This workstation’s pending HD reports','health')+statsTile('Healthy',N(d.healthy),'Last reported OS health','health')+statsTile('Health attention',N(d.attention),'Last reported OS health','health')+statsTile('Health unknown',N(d.unknownHealth),'Not measured or unavailable','health')+statsTile('Scan errors',count('errors'),coverage('errors'),'files')+'</div></div>'+
+ '<div class="section"><div class="sectionhead"><h2>Drive breakdown</h2><small id="driveStatsCount"></small></div><div class="toolbar stats-toolbar"><input id="driveStatsQuery" placeholder="Search drive ID, model or name"><select id="driveStatsFilter" aria-label="Filter drives"><option value="all">All drives</option><option value="remaining">Not scanned</option><option value="scanned">Scanned</option><option value="warnings">Needs attention</option><option value="unmeasured">Usage unknown</option></select><select id="driveStatsSort" aria-label="Sort drives"><option value="id">Drive ID</option><option value="capacity">Largest capacity</option><option value="free">Most free space</option><option value="files">Most files</option><option value="recent">Last scanned</option></select></div><div id="driveStatsRows" class="stack"></div><p class="diag-note">Counts include copies on different physical drives; these are indexed files, not unique-file estimates. Computer-owned volumes are excluded.</p></div>';
+ $('driveStatsFilter').value=driveStatsFilter;$('driveStatsSort').value=driveStatsSort;$('driveStatsQuery').value=driveStatsQuery;
+ $('driveStatsFilter').onchange=e=>{driveStatsFilter=e.target.value;renderStatsRows()};
+ $('driveStatsSort').onchange=e=>{driveStatsSort=e.target.value;renderStatsRows()};
+ $('driveStatsQuery').oninput=e=>{driveStatsQuery=e.target.value;renderStatsRows()};
+ $('statsRemaining').onclick=()=>{driveStatsFilter='remaining';driveStatsQuery='';$('driveStatsQuery').value='';$('driveStatsFilter').value=driveStatsFilter;renderStatsRows();$('driveStatsRows').scrollIntoView({block:'start',behavior:'smooth'})};
+ renderStatsRows();
+}
+
+function disconnected(){if(items.length)return '<div class="notice">Showing saved local inventory. Changes require connection to Home Assistant.</div>';return `<div class="notice">Integrated inventory needs the matching HA workspace bridge and a workspace pairing key. Existing local drive catalogs still work. <button class="secondary" onclick="go('settings')">Pair workspace</button> <button class="secondary" onclick="refreshInventory()">Retry connection</button></div>`}
+function inventory(){ $('main').innerHTML=page('Household assets','Inventory',inventoryReady?`${items.length} registered assets · shared HA inventory`:'Connect to your shared household inventory.','<button onclick="go(\'register\')">+ Register item</button>')+(!inventoryReady?disconnected():'')+`<div class="toolbar"><input id="isearch" placeholder="Search name, ID, serial, contents…" oninput="inventoryGrid()"><select id="icat" onchange="inventoryGrid()"><option value="">All categories</option>${cats.map(c=>`<option>${E(c)}</option>`).join('')}</select><button class="secondary" onclick="refreshInventory()">Refresh</button><button class="secondary" onclick="inventoryMediaStats()">Photo cache</button></div><div class="grid" id="igrid"></div>`;inventoryGrid()}
+async function inventoryMediaStats(){try{const r=await api('inventory_cache_info');modal(`<h2>Inventory photo cache</h2><p>${N(r.thumbnails)} thumbnails · ${N(r.originals)} originals · ${(r.bytes/1048576).toFixed(1)} MB stored on this PC</p><p>${N(r.cache_hits)} disk cache hits · ${N(r.network_reads)} HA reads · last network request ${N(r.last_network_ms||0)} ms</p><button class="secondary" onclick="closeModal()">Close</button>`)}catch(e){toast(err(e))}}
+function getCachedPhoto(id){const data=photoCache.get(String(id));if(data){photoCache.delete(String(id));photoCache.set(String(id),data)}return data}
+function rememberPhoto(id,data){if(typeof data!=='string'||!data||data.length>PHOTO_CACHE_LIMIT)return;const key=String(id);if(photoCache.has(key)){photoCacheBytes-=photoCache.get(key).length;photoCache.delete(key)}photoCache.set(key,data);photoCacheBytes+=data.length;while(photoCacheBytes>PHOTO_CACHE_LIMIT){const first=photoCache.keys().next().value;photoCacheBytes-=photoCache.get(first).length;photoCache.delete(first)}}
+function clearPhotoCache(){photoCache.clear();photoCacheBytes=0}
+function paintCardPhoto(id,data,token){if(current!=='inventory'||token!==gridRun)return;const el=$('asset-'+id);if(!el)return;const im=document.createElement('img');im.alt='Inventory photograph';im.src='data:image/jpeg;base64,'+data;el.replaceChildren(im)}
+async function pumpPhotos(){
+ if(photoBusy||detailOpen||current!=='inventory')return;photoBusy=true;
+ try{while(photoQueue.length&&!detailOpen&&current==='inventory'){
+  const batch=photoQueue.splice(0,12).filter(p=>p.token===gridRun&&$('asset-'+p.id)?.isConnected),pending=[];
+  for(const p of batch){const data=getCachedPhoto('thumb:'+p.photo);if(data)paintCardPhoto(p.id,data,p.token);else pending.push(p)}
+  if(!pending.length)continue;
+  try{let disk=await api('photo_thumbs_cached',[...new Set(pending.map(p=>Number(p.photo)))]);for(const p of pending){const data=disk?.[String(p.photo)];if(data){rememberPhoto('thumb:'+p.photo,data);paintCardPhoto(p.id,data,p.token)}}
+   if(detailOpen||current!=='inventory'||pending[0].token!==gridRun)continue;
+   const missing=pending.filter(p=>!disk?.[String(p.photo)]);if(!missing.length)continue;
+   const result=await api('photo_thumbs',[...new Set(missing.map(p=>Number(p.photo)))]);
+   for(const p of missing){const data=result?.[String(p.photo)];if(data&&p.token===gridRun){rememberPhoto('thumb:'+p.photo,data);paintCardPhoto(p.id,data,p.token)}}
+  }catch{}
+ }}finally{photoBusy=false;if(photoQueue.length&&!detailOpen&&current==='inventory')setTimeout(pumpPhotos,0)}
+}
+function inventoryDriveSummary(id){
+ const shared=items.find(i=>i.id===id)?.latest_scan,local=reportRows(id)[0];
+ const stamp=r=>Date.parse(r?.created||'')||0;
+ const useShared=shared&&(!local||stamp(shared)>=stamp(local.report));
+ const r=useShared?shared:local?.report;
+ if(!r)return '<p class="diag-note">No saved scan information yet</p>'+thumbnailAvailability(id);
+ return '<p class="diag-note">'+E(r.health||'Health unknown')+' · '+E(GB(r.volume_free_bytes))+' free<br>'+diagCount(r.counts?.photos)+' photos · '+diagCount(r.counts?.videos)+' videos · '+diagCount(r.counts?.documents)+' docs<br>Last scan: '+E(scanDate(r.created))+'<br>'+E(useShared?(inventoryReady?'HA confirmed report':'Cached HA report'):diagStatus(local))+'</p>'+thumbnailAvailability(id,useShared?'':r.scan_id)
+}
+let inventoryLimit=200;function inventoryGrid(){if(inventoryObserver)inventoryObserver.disconnect();let q=($('isearch')?.value||'').toLowerCase(),c=$('icat')?.value||'',found=items.filter(i=>(!c||i.category===c)&&[i.id,i.name,i.brand,i.model,i.serial,i.contents,i.notes,i.keywords].join(' ').toLowerCase().includes(q));$('igrid').innerHTML=found.slice(0,inventoryLimit).map(i=>`<article class="asset" onclick="openItem('${E(i.id)}')"><div class="image" id="asset-${E(i.id)}">${E(i.category==='Hard drive'?'HD':i.category==='Computer'?'PC':i.category.slice(0,2).toUpperCase())}</div><div class="body"><small style="font-size:20px;font-weight:750">${E(i.id)}</small><h3>${E(i.name)}</h3><small>${E([i.brand,i.model,i.capacity].filter(Boolean).join(' · '))}</small>${i.category==='Hard drive'?inventoryDriveSummary(i.id):''}</div></article>`).join('')||'<div class="empty">No matching assets.</div>';const token=++gridRun;photoQueue=[];const visible=new Map(found.slice(0,inventoryLimit).filter(i=>i.photo).map(i=>['asset-'+i.id,i]));inventoryObserver=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;inventoryObserver.unobserve(e.target);const i=visible.get(e.target.id);if(!i||token!==gridRun)continue;const data=getCachedPhoto('thumb:'+i.photo);if(data)paintCardPhoto(i.id,data,token);else photoQueue.push({id:i.id,photo:i.photo,token})}pumpPhotos()},{rootMargin:'180px'});for(const id of visible.keys()){const el=$(id);if(el)inventoryObserver.observe(el)}if(found.length>inventoryLimit){const b=document.createElement('button');b.textContent='Show more ('+found.length+' matching)';b.onclick=()=>{inventoryLimit+=200;inventoryGrid()};$('igrid').append(b)}}
+function modal(html){$('modal').innerHTML=`<div class="modal"><div class="dialog">${html}</div></div>`}function closeModal(){previewRun++;detailRun++;detailOpen=false;selectedItem=null;$('modal').innerHTML='';pumpPhotos()}
+
+function scanDate(value){if(!value)return 'Unknown';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString()}
+function reportRows(id,accepted=[],saved=catalogs){
+ const rows=new Map();
+ for(const r of saved||[])if(r.asset_id===id&&r.scan_id)rows.set(r.scan_id,{report:r,accepted:false,available:true});
+ for(const r of accepted||[])if(r.asset_id===id&&r.scan_id){
+  const local=rows.get(r.scan_id);rows.set(r.scan_id,{report:{...(local?.report||{}),...r},accepted:true,available:!!local});
+ }
+ return [...rows.values()].sort((a,b)=>String(b.report.created||'').localeCompare(String(a.report.created||'')));
+}
+function diagStatus(entry){
+ if(entry.accepted)return 'Home Assistant confirmed report';
+ const receipt=(syncState.rows||[]).find(r=>r[1]===entry.report.scan_id);
+ if(receipt?.[2]==='accepted')return 'Home Assistant confirmed report';
+ if(receipt?.[2]==='review')return 'Saved locally · identity review required';
+ if(receipt?.[2]==='error')return 'Saved locally · sync error';
+ return 'Saved locally · HA confirmation not verified';
+}
+function diagCell(label,value){return '<div class="diag-cell"><small>'+E(label)+'</small><b>'+E(value)+'</b></div>'}
+function diagCount(n){return Number.isFinite(n)?N(n):'—'}
+function diagFact(label,value){return '<div><small>'+E(label)+'</small><strong>'+E(value==null||value===''?'Unknown':value)+'</strong></div>'}
+function showAssetCatalog(sid,errors){if(!catalogs.some(r=>r.scan_id===sid))return toast('This catalog is not available locally yet. Check Synchronization.');selectedCatalog=sid;filter=errors?'errors':'all';folder='';query='';offset=0;dismissScanNotice();go('files')}
+function diagnosticActions(item,entry,insideDriveStudio){
+ const r=entry?.report||{},id=item?.id||r.asset_id||'';
+ const catalog=entry?.available&&/^[0-9a-f-]{36}$/i.test(r.scan_id||'')?'<button onclick="showAssetCatalog(\''+E(r.scan_id)+'\',false)">Explore files</button> <button class="secondary" onclick="showAssetCatalog(\''+E(r.scan_id)+'\',true)">Review errors</button> ':'';
+ const driveNav=insideDriveStudio?'':' <button class="secondary" onclick="go(\'drives\')">Drive Studio</button>';
+ const print=/^HD-\d{3,}$/.test(id)&&(!item||item.category==='Hard drive')? ' <button class="secondary" onclick="printLabel(\''+E(id)+'\',\''+E(/^[0-9a-f-]{36}$/i.test(r.scan_id||'')?r.scan_id:'')+'\')">Print label</button>':'';
+ return catalog+'<button class="secondary" onclick="go(\'sync\')">Synchronization</button>'+driveNav+print+(entry?.available?thumbnailButton(r.scan_id):'');
+}
+function diagnosticPanel(item,entry,withPhoto=false,insideDriveStudio=false){
+ const id=item?.id||entry?.report.asset_id||'Hard drive';
+ const hero='<div class="diag-hero">'+(withPhoto&&item?.photo?'<img class="diag-photo" data-drive-report-photo alt="Registered drive photograph" hidden>':'')+'<div><div class="diag-id">'+E(id)+'</div><h2>'+E(item?.name||entry?.report.model||'Drive diagnostics')+'</h2><p class="diag-note">'+E([item?.brand,item?.model,item?.capacity].filter(Boolean).join(' · '))+'</p></div></div>';
+ if(!entry)return '<section class="drive-detail">'+hero+'<h3>Drive testing &amp; indexing</h3><p>No saved scan found on this computer or accepted by Home Assistant.</p><div class="row">'+diagnosticActions(item,entry,insideDriveStudio)+'</div></section>';
+ const r=entry.report,c=r.counts||{},total=r.volume_total_bytes,free=r.volume_free_bytes,valid=Number.isFinite(total)&&total>0&&Number.isFinite(free)&&free>=0&&free<=total,used=valid?100*(total-free)/total:0;
+ const state=r.status==='partial'?'Completed with warnings':r.status==='indexed'?'Indexed':'Scan saved';
+ const catalogState=entry.available?'Catalog available here':(syncState.published||[]).includes(r.scan_id)?'Catalog published · download pending':'Catalog not available here';
+ const connected=insideDriveStudio&&job.scan_id===r.scan_id&&job.disk_pnp?hw.disks?.find(d=>d.pnp===job.disk_pnp):null;
+ const actions=diagnosticActions(item,entry,insideDriveStudio)+(connected?ejectControl(connected):'');
+ const transfer=insideDriveStudio?catalogTransfer(r.scan_id):'';
+ return '<section class="drive-detail">'+hero+ '<h3>Drive testing &amp; indexing</h3><div class="spread"><strong>'+E(state)+'</strong><small>Last scan: '+E(scanDate(r.created))+'</small></div><p class="diag-note">'+E(diagStatus(entry))+' · '+E(catalogState)+'</p>'+thumbnailAvailability(id,r.scan_id)+transfer+'<div class="diag-grid">'+[['Files',c.files],['Photos',c.photos],['Videos',c.videos],['Documents',c.documents],['Errors',c.errors]].map(([k,v])=>diagCell(k,diagCount(v))).join('')+'</div><div class="diag-grid">'+diagCell('Physical capacity',GB(r.capacity_bytes))+diagCell('Volume free',GB(free))+diagCell('OS health',r.health||'Unknown')+diagCell('Reported bus',r.bus||'Unknown')+'</div>'+(valid?'<div class="spread"><small>Used '+E(GB(total-free))+' ('+used.toFixed(1)+'%)</small><small>Free '+E(GB(free))+' of '+E(GB(total))+'</small></div><div class="diag-track" role="meter" aria-label="Volume used" aria-valuenow="'+used.toFixed(1)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+used.toFixed(1)+'%"></i></div>':'<p class="diag-note">Volume usage not measured in this scan.</p>')+'<h3>Detected hardware &amp; scan specifications</h3><div class="diag-facts">'+diagFact('Detected model',r.model)+diagFact('Detected serial',r.serial)+diagFact('Registered serial',item?.serial)+diagFact('Operational status',r.operational_status)+diagFact('Scanned on',r.scanned_on_pc)+diagFact('Scanned volume',r.volume_letter?r.volume_letter+':':null)+diagFact('Duration',Number.isFinite(r.duration_seconds)?r.duration_seconds+' s':null)+diagFact('Folders',diagCount(c.folders))+diagFact('Empty folders',diagCount(c.empty_folders))+diagFact('Skipped links',diagCount(c.skipped_links))+diagFact('Indexed bytes',GB(c.bytes))+diagFact('Identity',r.identity||'Not confirmed by HA')+'</div><p class="diag-note">Windows-reported health is not a SMART self-test. SMART temperature, power-on hours and sector counters have not been collected. A USB adapter can report a different model, serial or bus. Values describe the scan date and one scanned volume, not current live health.</p><div class="row">'+actions+'</div></section>';
+}
+async function loadDriveReportPhoto(item,scope=$('modal')){
+ const el=scope?.querySelector('[data-drive-report-photo]');if(!el||!item?.photo)return;
+ try{let data=getCachedPhoto('thumb:'+item.photo);if(!data){const result=await api('photo_thumbs',[Number(item.photo)]);data=result?.[String(item.photo)];if(!data)return;rememberPhoto('thumb:'+item.photo,data)}if(!el.isConnected||scope.querySelector('[data-drive-report-photo]')!==el)return;el.src='data:image/jpeg;base64,'+data;el.hidden=false}catch{}
+}
+
+async function openItem(id){
+ const token=++detailRun;detailOpen=true;selectedItem=null;const cached=items.find(x=>x.id===id);
+ modal(`<div class="spread"><div><div class="eyebrow">${E(id)}</div><h2>${E(cached?.name||id)}</h2></div><button class="secondary" onclick="closeModal()">Close</button></div><div class="grid section">${['brand','model','serial','capacity','condition','location'].map(k=>`<div><small>${E(k)}</small><p>${E(cached?.[k]||'—')}</p></div>`).join('')}</div><div class="gallery" id="gallery"></div><p class="muted" id="detailPhotoStatus">Refreshing record in background…</p>`);
+ // Render the stored summary and photographs immediately; no catalog or network gate.
+ if(cached)renderItem({item:cached,photos:cached.photo_refs||[],drive_scans:[]},id,token,true);
+ try{const d=await api('item_cached',id);if(token!==detailRun)return;if(d){renderItem(d,id,token,true)}}
+ catch{}
+ try{const d=await api('item',id);if(token!==detailRun)return;renderItem(d,id,token,!!d.offline)}
+ catch(e){if(token===detailRun&&$('detailPhotoStatus'))$('detailPhotoStatus').textContent='Saved record shown · '+err(e)}
+}
+function renderItem(d,id,token,provisional){
+ if(token!==detailRun)return;selectedItem=d;const i={...d.item,photo:d.photos?.[0]?.id};const reports=reportRows(id,d.drive_scans);
+ modal(`<div class="spread"><div><div class="eyebrow">${E(i.id)} · ${E(i.category)}</div><h2>${E(i.name)}</h2></div><button class="secondary" onclick="closeModal()">Close</button></div>${i.category==='Hard drive'?diagnosticPanel(i,reports[0],true):''}<div class="gallery" id="gallery"></div><p class="muted" id="detailPhotoStatus" role="status"></p><div class="grid section">${['brand','model','serial','capacity','condition','location'].map(k=>`<div><small>${E(k)}</small><p>${E(i[k]||'—')}</p></div>`).join('')}</div><div class="section stack"><p>${E(i.summary)}</p><p>${E(i.specs)}</p><p>${E(i.contents)}</p><p>${E(i.notes)}</p>${i.category==='Hard drive'?'<h3>Scan history</h3>'+reports.map(x=>`<div class="panel"><strong>${E(scanDate(x.report.created))} · ${E(x.report.status)}</strong><p>${E(diagStatus(x))} · ${diagCount(x.report.counts?.files)} files · ${diagCount(x.report.counts?.errors)} errors</p>${x.available&&/^[0-9a-f-]{36}$/i.test(x.report.scan_id)?`<button class="secondary" onclick="showAssetCatalog('${E(x.report.scan_id)}',false)">Open catalog</button>`:''}</div>`).join(''):''}</div><div class="row section"><button onclick="editItem()">Edit item</button><button class="secondary" ${provisional?'disabled':''} onclick="requestUI.compose(selectedItem.item.id)">Request</button><button class="secondary" onclick="previewLabel('${E(id)}')">Label preview</button>${i.category!=='Hard drive'?`<button class="secondary" onclick="printLabel('${E(id)}')">Print label</button>`:''}</div>`);
+ const status=$('detailPhotoStatus');if(status&&provisional)status.textContent='Saved local record · checking HA';
+ loadDriveReportPhoto(i);paintGallery(d.photos||[],token,id);
+}
+let galleryGeneration=0;
+async function paintGallery(list,token,id){
+ const run=++galleryGeneration,g=$('gallery');if(!g||token!==detailRun)return;g.replaceChildren();const images=new Map();
+ for(const p of list){const im=document.createElement('img');im.alt='Asset photograph';im.style.minHeight='65px';im.onclick=()=>openFullInventoryPhoto(id,p.id,list);const data=getCachedPhoto('thumb:'+p.id);if(data)im.src='data:image/jpeg;base64,'+data;images.set(String(p.id),im);g.append(im)}
+ const status=$('detailPhotoStatus');if(!list.length){if(status)status.textContent='No photographs attached.';return}
+ const current=()=>token===detailRun&&run===galleryGeneration;
+ function paint(data){if(!current())return;for(const [key,value] of Object.entries(data||{})){if(images.has(key)){rememberPhoto('thumb:'+key,value);images.get(key).src='data:image/jpeg;base64,'+value}}if($('detailPhotoStatus'))$('detailPhotoStatus').textContent=[...images.values()].filter(i=>i.getAttribute('src')).length+' of '+list.length+' previews loaded'}
+ try{for(let n=0;n<list.length;n+=12){if(!current())return;const batch=list.slice(n,n+12),ids=batch.map(p=>Number(p.id));const disk=await api('photo_thumbs_cached',ids);paint(disk);if(!current())return;const missing=ids.filter(x=>!images.get(String(x))?.getAttribute('src'));if(missing.length)paint(await api('photo_thumbs',missing));}}catch(e){if(current()&&$('detailPhotoStatus'))$('detailPhotoStatus').textContent+=' · remaining previews unavailable'}
+}
+let inventoryPhotoViewer=null;
+function openFullInventoryPhoto(id,photoId,list){
+ // Use the exact gallery order, including photos whose previews have not loaded.
+ const ids=[...new Set((list||[]).map(p=>String(p.id)))],key=String(photoId);
+ if(!ids.includes(key))ids.push(key);
+ inventoryPhotoViewer={id,ids,index:ids.indexOf(key)};
+ modal(`<div class="inventory-lightbox" id="inventoryLightbox" role="dialog" aria-label="Inventory photograph viewer"><div class="row inventory-lightbox-header"><button id="photoBack" class="secondary">Back</button><strong id="inventoryPhotoCount" aria-live="polite"></strong><button id="photoClose" class="secondary">Close</button></div><p id="fullPhotoStatus" role="status">Loading original photograph…</p><div class="inventory-lightbox-stage"><button id="inventoryPhotoPrev" class="secondary inventory-photo-arrow" aria-label="Previous photograph" title="Previous photograph (Left arrow)">❮</button><div class="inventory-lightbox-image"><img id="fullInventoryPhoto" class="photo-large" alt="Inventory photograph" hidden></div><button id="inventoryPhotoNext" class="secondary inventory-photo-arrow" aria-label="Next photograph" title="Next photograph (Right arrow)">❯</button></div></div>`);
+ $('photoBack').onclick=()=>{inventoryPhotoViewer=null;openItem(id)};
+ $('photoClose').onclick=()=>{inventoryPhotoViewer=null;closeModal()};
+ $('inventoryPhotoPrev').onclick=()=>navigateInventoryPhoto(-1);
+ $('inventoryPhotoNext').onclick=()=>navigateInventoryPhoto(1);
+ return showInventoryPhoto();
+}
+function navigateInventoryPhoto(delta){
+ const v=inventoryPhotoViewer;if(!v||!$('inventoryLightbox'))return;
+ const target=v.index+delta;if(target<0||target>=v.ids.length)return;
+ v.index=target;return showInventoryPhoto();
+}
+async function showInventoryPhoto(){
+ const v=inventoryPhotoViewer,token=++detailRun,photoId=v.ids[v.index];
+ const current=()=>token===detailRun&&v===inventoryPhotoViewer&&!!$('inventoryLightbox');
+ const im=$('fullInventoryPhoto'),status=$('fullPhotoStatus');
+ $('inventoryPhotoCount').textContent='Photo '+(v.index+1)+' of '+v.ids.length;
+ $('inventoryPhotoPrev').disabled=v.index===0;$('inventoryPhotoNext').disabled=v.index===v.ids.length-1;
+ im.hidden=true;im.removeAttribute('src');im.alt='Inventory photograph '+(v.index+1);
+ status.textContent='Loading original photograph…';
+ function paint(data){if(!current()||!data)return;im.src='data:image/jpeg;base64,'+data;im.hidden=false}
+ let data=getCachedPhoto(photoId);if(data){paint(data);status.textContent='Original photograph';return}
+ paint(getCachedPhoto('thumb:'+photoId));
+ try{
+  if(im.hidden){
+   try{const t=await api('photo_thumbs_cached',[Number(photoId)]);if(!current())return;const thumb=t?.[photoId];if(thumb){rememberPhoto('thumb:'+photoId,thumb);paint(thumb)}}catch{}
+  }
+  if(!current())return;
+  data=await api('photo',Number(photoId));if(data)rememberPhoto(photoId,data);
+  if(!current())return;
+  if(!data)throw Error('Photograph not available');
+  paint(data);status.textContent='Original photograph';
+ }catch(e){if(current())status.textContent=(im.hidden?'Original unavailable: ':'Original unavailable · cached preview retained: ')+err(e)}
+}
+document.addEventListener('keydown',e=>{
+ if(!inventoryPhotoViewer||!$('inventoryLightbox')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();navigateInventoryPhoto(e.key==='ArrowLeft'?-1:1)}
+});
+const EDIT_FIELDS=['name','category','brand','model','serial','capacity','condition','location','contents','specs','notes','summary','keywords','objects'];
+function editRevisionReady(){return !edit?.id||Number.isInteger(edit.revision)&&edit.revision>=0}
+function updateEditStatus(){
+ const el=$('editStatus'),save=$('saveEdit');if(!el||!save)return;
+ el.textContent=editNotice;save.disabled=!editRevisionReady();
+ const reload=$('editReload');if(reload)reload.hidden=!editFresh;
+ const retry=$('editRetry');if(retry)retry.hidden=editRevisionReady()||!!editFresh;
+}
+function editItem(){
+ if(!selectedItem?.item)return;
+ edit={...selectedItem.item};photos=[];aiObjects=null;editFresh=null;
+ editNotice=Number.isInteger(edit.revision)?'':'Checking the current record in the background. You can start editing now.';
+ closeModal();current='register';viewToken++;render();$('main').scrollTop=0;
+ if(!editRevisionReady())checkEditRevision()
+}
+async function checkEditRevision(){
+ if(!edit?.id||editRevisionReady())return;
+ const id=edit.id,token=viewToken,original=edit;
+ editNotice='Checking the current record in the background. You can start editing now.';updateEditStatus();
+ try{
+  let d=await api('item_cached',id);
+  // Cached details contain a server revision; only adopt it if the editable values agree.
+  if(!d?.item||!Number.isInteger(d.item.revision)||EDIT_FIELDS.some(k=>String(d.item[k]??'')!==String(original[k]??'')))d=await api('item',id);
+  if(viewToken!==token||edit!==original||current!=='register')return;
+  if(!d?.item||!Number.isInteger(d.item.revision)||d.item.revision<0)throw Error('No verified record revision');
+  if(EDIT_FIELDS.some(k=>String(d.item[k]??'')!==String(original[k]??''))){
+   editFresh=d.item;editNotice='The saved record differs from the current record. Reload the current record before saving to avoid overwriting family changes.';
+  }else{
+   edit={...d.item};editNotice='Record revision verified. Ready to save.';
+  }
+ }catch(e){if(viewToken===token&&edit===original){editNotice='Could not verify the current record. Your edits are retained; retry before saving.'}}
+ updateEditStatus()
+}
+function reloadEditRecord(){
+ if(!editFresh||!confirm('Reload the current record? Unsaved changes and newly selected photographs will be discarded.'))return;
+ edit={...editFresh};editFresh=null;editNotice='Current record loaded. Ready to save.';photos=[];aiObjects=null;render()
+}
+function register(){let i=edit||{};let all=cats.length?cats:['Hard drive','Computer','Storage tote','Household item','Location'];let fld=(k,title,wide=false)=>`<div class="field ${wide?'wide':''}"><label>${E(title)}</label>${wide?`<textarea id="f-${k}">${E(i[k]||'')}</textarea>`:`<input id="f-${k}" value="${E(i[k]||'')}">`}</div>`;$('main').innerHTML=page('Capture · Review · Save',i.id?'Edit '+i.id:'Register an item','Save directly to the shared inventory, without opening a browser.')+(!inventoryReady?disconnected():'')+`<div class="panel"><div class="form"><div class="field"><label>Category</label><select id="f-category" ${i.id?'disabled':''}>${all.map(c=>`<option ${c===(i.category||'Hard drive')?'selected':''}>${E(c)}</option>`).join('')}</select></div>${fld('name','Name / description')}${fld('brand','Manufacturer')}${fld('model','Model')}${fld('serial','Serial number')}${fld('capacity','Capacity / rating')}${fld('condition','Condition')}<div class="field"><label>Location</label><select id="f-location"><option value="">Unassigned</option>${items.filter(a=>['Location','Storage tote'].includes(a.category)&&a.id!==i.id).map(a=>`<option value="${E(a.id)}" ${a.id===i.location?'selected':''}>${E(a.id+' · '+a.name)}</option>`).join('')}</select></div>${fld('contents','Contents',true)}${fld('specs','Specifications',true)}${fld('notes','Notes',true)}${fld('summary','Summary',true)}${fld('keywords','Keywords',true)}<div class="field wide"><label>Photographs (up to five new photos)</label><input type="file" multiple accept="image/*" onchange="choosePhotos(this)"><div class="gallery" id="newphotos"></div><button class="secondary" onclick="analyzePhotos()">Analyze selected photos with Gemini</button><small>Photos are sent to Gemini only after you approve analysis.</small></div></div><div class="row section"><button id="saveEdit" onclick="saveItem()" ${editRevisionReady()?'':'disabled'}>${i.id?'Save changes':'Register asset'}</button><button class="secondary" onclick="go('inventory')">Cancel</button></div>${i.id?`<p id="editStatus" class="photo-preview-note" role="status">${E(editNotice)}</p><button id="editReload" class="secondary" onclick="reloadEditRecord()" ${editFresh?'':'hidden'}>Reload current record</button><button id="editRetry" class="secondary" onclick="checkEditRevision()" ${editRevisionReady()||editFresh?'hidden':''}>Retry verification</button>`:''}</div>`}
+async function choosePhotos(el){photos=[];for(let f of [...el.files].slice(0,5)){try{let im=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(1,1600/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',.82));im.close()}catch(e){toast('Could not read '+f.name)}}$('newphotos').innerHTML=photos.map(p=>`<img src="${p}">`).join('')}
+function formData(){let d={};for(let k of ['name','category','brand','model','serial','capacity','condition','location','contents','specs','notes','summary','keywords'])d[k]=$('f-'+k).value;d.photos=photos.map(p=>p.split(',')[1]);try{d.objects=aiObjects??JSON.parse(edit?.objects||'[]')}catch{d.objects=[]}if(edit?.id){d.id=edit.id;d.revision=edit.revision;d.remove_photos=[]}return d}
+async function analyzePhotos(){if(!photos.length)return toast('Choose photos first.');if(!confirm('Send the selected photographs to Gemini for analysis?'))return;try{let a=await api('analyze',{photos:photos.map(p=>p.split(',')[1]),category:$('f-category').value});modal(`<h2>Review Gemini suggestions</h2><div class="stack">${Object.entries(a).filter(([k,v])=>typeof v==='string'&&v).map(([k,v])=>`<div><small>${E(k)}</small><p>${E(v)}</p></div>`).join('')}</div><div class="row section"><button id="applyAI">Apply suggestions</button><button class="secondary" onclick="closeModal()">Discard</button></div>`);$('applyAI').onclick=()=>{for(let [k,v] of Object.entries(a))if($('f-'+k)&&typeof v==='string'&&v&&k!=='category')$('f-'+k).value=v;if(Array.isArray(a.objects))aiObjects=a.objects;closeModal()}}catch(e){toast(err(e))}}
+async function saveItem(){if(!editRevisionReady())return toast('Verify the current record before saving.');if(saveBusy)return;saveBusy=true;try{let d=formData();if(!d.name&&!d.model)return toast('Enter a name or model.');let r=await api('save_item',d);toast('Saved '+r.id);clearPhotoCache();edit=null;photos=[];await refreshInventory();go('inventory');openItem(r.id)}catch(e){toast(err(e))}finally{saveBusy=false}}
+function locations(){ $('main').innerHTML=page('Physical organization','Locations','Rooms, shelves, cabinets and containers.')+(!inventoryReady?disconnected():'')+`<div class="grid">${items.filter(i=>['Location','Storage tote'].includes(i.category)).map(i=>`<div class="panel"><div class="eyebrow">${E(i.id)}</div><h2>${E(i.name)}</h2><p class="muted">${items.filter(x=>x.location===i.id).length} items inside</p><button class="secondary" onclick="openItem('${E(i.id)}')">View record</button></div>`).join('')||'<div class="empty">No locations loaded.</div>'}</div>`}
+function householdComputers(assets,peers,localId,now,fresh){
+ const map=new Map((assets||[]).filter(i=>i.category==='Computer').map(i=>[i.id,{id:i.id,item:i}]));
+ for(const p of peers||[]){if(!p.pc)continue;map.set(p.pc,{...(map.get(p.pc)||{id:p.pc}),peer:p})}
+ if(localId&&!map.has(localId))map.set(localId,{id:localId});
+ return [...map.values()].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).map(x=>({...x,local:x.id===localId,status:!x.peer?'Not checked in':!fresh?'Last seen · unverified':x.peer.online&&now-x.peer.seen<75?'Online':'Offline'}))
+}
+function peerCards(){
+ const age=Date.now()/1000-(syncState.received_at||syncState.confirmed||0),fresh=!!settings.enabled&&age>=0&&age<75;
+ // Estimate server wall time using the signed heartbeat timestamp and elapsed client time.
+ const now=(syncState.confirmed||0)+Math.max(0,age);
+ const rows=householdComputers(items,syncState.peers,settings.pc_id,now,fresh);
+ return '<div class="panel section" id="peerCards"><div class="spread"><h3>Household computers · '+rows.length+'</h3><button class="secondary" onclick="go(&quot;sync&quot;)">Sync details</button></div>'+
+ (rows.length?rows.map(x=>'<div class="pc-card"><div class="spread"><div><span class="pc-id">'+E(x.id)+'</span> · '+E(x.item?.name||x.peer?.host||'Workstation')+(x.local?' · This PC':'')+'<p class="muted">'+E(x.peer?.host||[x.item?.brand,x.item?.model].filter(Boolean).join(' ')||'No workstation confirmation')+'</p></div>'+pill(x.status,x.status==='Online'?'good':'warn')+'</div><small>'+E(x.peer?'Last seen '+scanDate(new Date(x.peer.seen*1000).toISOString()):'Registered inventory record; configure its own PC ID and enable sync on that computer.')+'</small>'+(x.item&&/^PC-\d{3,}$/.test(x.id)?'<div><button class="plain" onclick="openItem(\''+E(x.id)+'\')">View inventory record</button></div>':'')+'</div>').join(''):'<p>No registered computers or signed check-ins found. Refresh inventory and configure this PC in Settings.</p>')+
+ (syncState.error?'<p class="notice">'+E(syncState.error)+'</p>':'')+(!settings.enabled?'<p class="photo-preview-note">Automatic sync is paused on this computer.</p>':'')+'</div>'
+}
+function refreshPeerPanel(){const panel=$('peerCards');if(panel)panel.outerHTML=peerCards()}
+function computerCatalogRows(records){
+ const latest=new Map();
+ for(const r of records||[]){if(!/^PC-\d{3,}$/.test(r.asset_id||'')||!/^[A-Z]$/.test(r.volume_letter||'')||!/^[0-9a-f-]{36}$/i.test(r.scan_id||''))continue;const key=r.asset_id+'/'+r.volume_letter;if(!latest.has(key)||String(latest.get(key).created)<String(r.created))latest.set(key,r)}
+ return [...latest.values()].sort((a,b)=>(a.asset_id+a.volume_letter).localeCompare(b.asset_id+b.volume_letter,undefined,{numeric:true}))
+}
+
+const expandedComputerCards=new Set();
+function groupComputerStorage(assets,peers,records,localId,now,fresh){
+ const people=householdComputers(assets,peers,localId,now,fresh);
+ const groups=new Map(people.map(p=>[p.id,{...p,records:[]}]));
+ const latest=new Map();
+ for(const r of records||[]){
+  const owner=r.scanned_on_pc||(/^PC-\d{3,}$/.test(r.asset_id||'')?r.asset_id:'');
+  if(!/^PC-\d{3,}$/.test(owner)||!/^(PC|HD)-\d{3,}$/.test(r.asset_id||'')||!/^[0-9a-f-]{36}$/i.test(r.scan_id||''))continue;
+  if(r.asset_id.startsWith('PC-')&&owner!==r.asset_id)continue;
+  if(!groups.has(owner))groups.set(owner,{id:owner,status:'No workstation check-in',records:[]});
+  const key=JSON.stringify([owner,r.asset_id,r.volume_letter||'']);
+  if(!latest.has(key)||String(latest.get(key).created||'')<String(r.created||''))latest.set(key,r);
+ }
+ for(const r of latest.values()){const owner=r.scanned_on_pc||r.asset_id;groups.get(owner).records.push(r)}
+ return [...groups.values()].map(p=>({...p,records:p.records.sort((a,b)=>Number(!a.asset_id.startsWith('PC-'))-Number(!b.asset_id.startsWith('PC-'))||(a.asset_id+(a.volume_letter||'')).localeCompare(b.asset_id+(b.volume_letter||''),undefined,{numeric:true}))})).sort((a,b)=>Number(b.id===localId)-Number(a.id===localId)||a.id.localeCompare(b.id,undefined,{numeric:true}))
+}
+function matchedConnectedCatalog(d,r,localId){
+ if(r.scanned_on_pc!==localId||!r.volume_letter||!(d.parts||[]).some(v=>String(v.letter||'').toUpperCase()===r.volume_letter))return false;
+ const a=identitySerial(d.serial),b=identitySerial(r.serial);
+ return !!a&&a===b&&identityText(d.model)===identityText(r.model)&&Number(d.size)>0&&Number(d.size)===Number(r.capacity_bytes)
+}
+function computerCatalogLine(r){
+ const a=items.find(x=>x.id===r.asset_id),c=r.counts||{},letter=r.volume_letter?r.volume_letter+':':'Volume unknown',caption=r.asset_id.startsWith('PC-')?letter:r.asset_id+' · '+letter;
+ return '<div class="pc-storage-line"><div><strong>'+E(caption)+'</strong><small>'+E([a?.name!==r.asset_id?a?.name:'',r.model].filter(Boolean).join(' · '))+'</small></div><div><strong>'+E(GB(r.capacity_bytes))+'</strong><small>'+E(GB(r.volume_free_bytes))+' free at scan</small></div><div><small>'+E(diagCount(c.photos))+' photos · '+E(diagCount(c.videos))+' videos · '+E(diagCount(c.documents))+' docs</small><small>Indexed '+E(scanDate(r.created))+'</small></div><button class="secondary" onclick="showAssetCatalog(\''+E(r.scan_id)+'\',false)">Explore</button></div>'
+}
+function computerCheckin(p){
+ const last=p.peer&&Number.isFinite(p.peer.seen)?'Last seen '+scanDate(new Date(p.peer.seen*1000).toISOString()):'No confirmed check-in';
+ return pill(p.status||'Not checked in',p.status==='Online'?'good':'warn')+'<small>'+E(last)+'</small>'
+}
+function computerCard(p,local){
+ const h=local?(hw.pc||{}):{},i=p.item||{},label=i.name||h.model||p.peer?.host||'Workstation',records=p.records||[];
+ const title='<div class="pc-heading"><div><div class="pc-number">'+E(p.id||'Unassigned PC')+'</div><h2>'+E(label)+'</h2><small>'+E([h.hostname||p.peer?.host,h.model||i.model].filter(Boolean).join(' · '))+'</small></div><div class="pc-checkin">'+(local?pill('This computer','good'):'')+computerCheckin(p)+'</div></div>';
+ const specs=local?'<div class="pc-specs">'+diagFact('Processor',h.cpu)+diagFact('Memory',h.ram==null?'Unknown':GB(h.ram))+diagFact('Operating system',h.os)+'</div>':'<div class="pc-specs">'+diagFact('Manufacturer',i.brand)+diagFact('Model',i.model)+diagFact('Registered specifications',i.specs||'Not recorded')+'</div>';
+ const attached=local?(hw.disks||[]):[],used=new Set();
+ const live=attached.map(d=>{const matches=records.filter(r=>matchedConnectedCatalog(d,r,p.id));for(const r of matches)used.add(r.scan_id);return driveRow(d).replace('</details>',(matches.length?'<div class="pc-linked-catalogs">'+matches.map(computerCatalogLine).join('')+'</div>':'')+'</details>')}).join('');
+ const history=records.filter(r=>!used.has(r.scan_id));
+ const storage=(local?'<div class="pc-subhead"><strong>Connected storage · '+attached.length+'</strong><small>Live hardware on this computer</small></div>'+(live||'<p class="muted">Refresh hardware to discover connected disks.</p>'):'')+
+ '<div class="pc-subhead"><strong>'+(local?'Other saved catalogs':'Saved storage catalogs')+' · '+history.length+'</strong><small>Last indexed on this PC; not necessarily connected now</small></div>'+(history.length?history.map(computerCatalogLine).join(''):'<p class="muted">No additional saved catalogs for this computer.</p>');
+ const actions='<div class="row section">'+(i.id&&/^PC-\d{3,}$/.test(i.id)?'<button class="secondary" onclick="openItem(\''+E(i.id)+'\')">Inventory record</button>':'')+(local?'<button class="secondary" onclick="go(\'settings\')">Configure workstation</button>':'')+'</div>';
+ return local?'<article class="panel pc-unified pc-main">'+title+specs+storage+actions+'</article>':'<details class="panel pc-unified pc-other" data-pc="'+E(p.id)+'" '+(expandedComputerCards.has(p.id)?'open':'')+'><summary><span class="disk-chevron">›</span>'+title+'<small>'+records.length+' saved catalogs</small></summary><div class="pc-other-body">'+specs+storage+actions+'</div></details>'
+}
+function computerDashboard(){
+ const age=Date.now()/1000-(syncState.received_at||syncState.confirmed||0),fresh=!!settings.enabled&&age>=0&&age<75,now=(syncState.confirmed||0)+Math.max(0,age),id=settings.pc_id||'';
+ const groups=groupComputerStorage(items,syncState.peers,catalogs,id,now,fresh);
+ const main=groups.find(p=>id&&p.id===id)||{id,status:'Not checked in',records:[]};
+ const others=groups.filter(p=>p.id!==id);
+ return computerCard(main,true)+'<div class="pc-subhead section"><h2>Other computers</h2><small>'+others.length+' registered or previously indexed</small></div>'+(others.length?others.map(p=>computerCard(p,false)).join(''):'<p class="muted">Other computers appear here after inventory or synchronization.</p>')+(syncState.error?'<p class="notice section">'+E(syncState.error)+'</p>':'')+(!settings.enabled?'<p class="muted">Automatic sync is paused on this computer.</p>':'')
+}
+function bindComputerRows(){
+ for(const row of document.querySelectorAll('#computerDashboard .pc-other'))row.ontoggle=()=>{if(row.open)expandedComputerCards.add(row.dataset.pc);else expandedComputerCards.delete(row.dataset.pc)};
+ for(const row of document.querySelectorAll('#computerDashboard .compact-drive'))row.ontoggle=()=>{if(row.open)expandedDisks.add(row.dataset.disk);else expandedDisks.delete(row.dataset.disk)}
+}
+function refreshComputerDashboard(){
+ const el=$('computerDashboard');if(!el||el.contains(document.activeElement)||detailOpen||$('modal').innerHTML)return;
+ const html=computerDashboard();if(el.dataset.content===html)return;el.innerHTML=html;el.dataset.content=html;bindComputerRows()
+}
+function computers(){
+ const html=computerDashboard();
+ $('main').innerHTML=page('Hardware inventory','Computers','This computer first, with its storage and saved catalogs. Expand other computers below.','<div class="row"><button class="secondary" onclick="hardwareRefresh()">Refresh hardware</button><button class="secondary" onclick="go(\'sync\')">Sync details</button></div>')+'<div id="computerDashboard">'+html+'</div>';
+ $('computerDashboard').dataset.content=html;bindComputerRows()
+}
+let hardwareBusy=false,hardwareKnown=false,driveArrivalKey='';
+function driveTopology(list){
+ return JSON.stringify((list||[]).map(d=>[diskRowKey(d),!!d.offline,mountedLetters(d)]).sort((a,b)=>a[0].localeCompare(b[0])));
+}
+function newConnectedDrives(previous,next){
+ const old=new Map((previous||[]).map(d=>[diskRowKey(d),mountedLetters(d)]));
+ return (next||[]).filter(d=>!d.boot&&!d.system&&!d.offline&&(!old.has(diskRowKey(d))||old.get(diskRowKey(d))!==mountedLetters(d)&&mountedLetters(d)!=='No mounted volumes'));
+}
+function revealConnectedDrive(key){
+ const row=[...document.querySelectorAll('.compact-drive')].find(x=>x.dataset.disk===key);
+ if(!row)return;
+ row.open=true;expandedDisks.add(key);
+ row.classList.add('newly-connected');
+ row.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+async function hardwareRefresh(automatic=false){
+ if(hardwareBusy||ejectBusy||(automatic&&(current!=='drives'||document.hidden||job.state==='running'||detailOpen||$('modal').innerHTML)))return;
+ hardwareBusy=true;
+ const startedView=viewToken;
+ if(!automatic)toast('Discovering computer hardware…');
+ try{
+  const next=await api('refresh_hardware');
+  if(ejectBusy||automatic&&(current!=='drives'||startedView!==viewToken||job.state==='running'||detailOpen||$('modal').innerHTML))return;
+  const previous=hw.disks||[],list=next.disks||[],changed=driveTopology(previous)!==driveTopology(list);
+  const arrivals=hardwareKnown?newConnectedDrives(previous,list):[];
+  hardwareKnown=true;hw=next;
+  if(current==='drives'&&startedView===viewToken&&job.state!=='running'&&!$('modal').innerHTML){
+   if(arrivals.length){for(const d of arrivals)expandedDisks.add(diskRowKey(d));driveArrivalKey=diskRowKey(arrivals[arrivals.length-1]);}
+   if(changed||!automatic){const scroll=$('main').scrollTop;render();$('main').scrollTop=scroll;if(arrivals.length){revealConnectedDrive(driveArrivalKey);toast(arrivals.length===1?'New drive detected: '+(arrivals[0].model||mountedLetters(arrivals[0])):arrivals.length+' new drives detected');}}
+  }else if(!automatic&&!$('modal').innerHTML&&['overview','computers'].includes(current))render();
+  if(!automatic&&!arrivals.length)toast('Hardware refreshed');
+ }catch(e){if(!automatic)toast(err(e))}
+ finally{hardwareBusy=false}
+}
+const expandedDisks=new Set();
+function diskRowKey(d){return JSON.stringify([settings.pc_id||'',d.number,d.pnp||'',d.serial||'',d.model||'',d.size||0])}
+function mountedLetters(d){return (d.parts||[]).map(v=>String(v.letter||'').toUpperCase()).filter(l=>/^[A-Z]$/.test(l)).map(l=>l+':').join(' · ')||'No mounted volumes'}
+let ejectBusy=false;
+function ejectStatus(d){
+ if(!d?.pnp||!['usb','1394','sd','mmc'].includes(String(d.bus||'').toLowerCase())||d.boot!==false||d.system!==false||d.offline||(d.parts||[]).some(v=>String(v.letter).toUpperCase()==='C'))return {eligible:false,ready:false,reason:'Not an external removable disk'};
+ if(smartUiBusy||smartState.active?.[d.pnp]||smartState.results?.[d.pnp]?.running)return {eligible:true,ready:false,reason:'SMART test or reading active; refresh SMART to confirm completion'};
+ if(ejectBusy||job.state==='running'||thumbnailJob.state==='running')return {eligible:true,ready:false,reason:thumbnailJob.state==='running'?'Generating offline thumbnails':'Indexing or ejection in progress'};
+ const letters=new Set((d.parts||[]).map(v=>String(v.letter||'').toUpperCase()));
+ const matches=catalogs.filter(r=>r.scanned_on_pc===settings.pc_id&&letters.has(r.volume_letter)&&String(r.serial||'').trim().toLowerCase()===String(d.serial||'').trim().toLowerCase()&&r.capacity_bytes===d.size&&r.model===d.model);
+ const latest=new Map();
+ for(const r of matches)if(!latest.has(r.volume_letter)||String(latest.get(r.volume_letter).created||'')<String(r.created||''))latest.set(r.volume_letter,r);
+ const sids=new Set([...latest.values()].map(r=>r.scan_id));
+ if(job.disk_pnp===d.pnp&&job.state==='complete')sids.add(job.scan_id);
+ for(const sid of sids)if(!(syncState.rows||[]).some(r=>r[1]===sid&&r[2]==='accepted')||!catalogs.some(r=>r.scan_id===sid))return {eligible:true,ready:false,reason:'Waiting for HA report acceptance and saved local index'};
+ return {eligible:true,ready:true,reason:[...sids].some(sid=>!(syncState.published||[]).includes(sid))?'Ready to eject · catalog transfer continues from this PC':'Ready for Windows safe removal'}
+}
+function ejectControl(d){
+ const state=ejectStatus(d);
+ return state.eligible?'<div class="row section"><button class="secondary" data-eject-disk="'+Number(d.number)+'" '+(state.ready?'':'disabled')+' onclick="ejectSelected('+Number(d.number)+')">Safely Eject</button><small data-eject-note="'+Number(d.number)+'">'+E(state.reason)+'</small></div>':''
+}
+function updateEjectControls(){
+ for(const b of document.querySelectorAll('[data-eject-disk]')){
+  const d=hw.disks?.find(x=>x.number===Number(b.dataset.ejectDisk)),status=ejectStatus(d);
+  b.disabled=!status.ready;
+  const note=b.parentElement.querySelector('[data-eject-note]');if(note)note.textContent=status.reason
+ }
+}
+async function ejectSelected(number){
+ const d=hw.disks?.find(x=>x.number===number);
+ if(!ejectStatus(d).ready)return;
+ if(!confirm('Safely eject '+(d.model||'selected drive')+' ('+mountedLetters(d)+')?'))return;
+ ejectBusy=true;updateEjectControls();
+ try{const r=await api('eject_drive',number,d.pnp);hw=r.hardware;render();toast('Windows confirmed removal. Safe to unplug.')}
+ catch(e){toast(err(e))}
+ finally{ejectBusy=false;updateEjectControls()}
+}
+let smartState={installed:null,results:{},active:{},busy:false},smartUiBusy=false;
+function smartPanel(d){
+ const raw=smartState.results?.[d.pnp],r=raw&&JSON.stringify(raw.signature)===JSON.stringify([d.serial,d.model,d.size,d.bus])?raw:null;
+ const running=!!smartState.active?.[d.pnp]||!!r?.running;
+ const disabled=smartUiBusy||job.state==='running'||thumbnailJob.state==='running';
+ const btn=(action,label,off=false)=>'<button class="secondary" '+(disabled||off?'disabled':'')+' onclick="smartAction('+Number(d.number)+',\''+action+'\')">'+label+'</button>';
+ const metrics=r?.supported?'<div class="diag-grid">'+[['Temperature',r.temperature==null?'—':r.temperature+'°C'],['Power-on hours',r.hours],['Power cycles',r.cycles],['Reallocated sectors',r.reallocated],['Pending sectors',r.pending],['Uncorrectable sectors',r.uncorrectable],['Endurance used',r.endurance==null?'—':r.endurance+'%'],['Media errors',r.media_errors]].map(([k,v])=>diagCell(k,v??'—')).join('')+'</div>':'';
+ const label=smartState.installed===false?'Smartmontools not installed':running?'Self-test active or awaiting confirmation':!r?'Not tested':!r.supported?'SMART unavailable':r.passed===true?'SMART health passed':r.passed===false?'SMART health failed':'SMART health unknown';
+ return '<div class="panel stack" style="margin:10px 0"><div class="spread"><strong>SMART diagnostics</strong>'+pill(label,r?.passed===true&&!running?'':'warn')+'</div><small>'+E(r?.supported?'Adapter access: '+r.mode+' · '+(r.identity_verified?'Drive identity verified':'Read-only; SMART identity differs from Windows'):r?.messages?.join(' · ')||'Read the drive to check adapter support.')+'</small>'+metrics+(r?.test_status?'<small>'+E(r.test_status)+(r.remaining!=null?' · '+E(r.remaining)+'% remaining':'')+'</small>':'')+(r?.last_test?'<small>Last logged test: '+E(r.last_test)+'</small>':'')+'<div class="row">'+btn('read','Read SMART')+btn('short','Short test'+(r?.short_minutes?' ('+r.short_minutes+' min)':''),!r?.identity_verified||!r?.selftest_supported||r?.passed!==true||running)+btn('long','Extended test',!r?.identity_verified||!r?.selftest_supported||r?.passed!==true||running)+btn('abort','Abort test',!running)+'</div><small>Tests are optional. Recover important files before testing a suspect drive.</small>'+(smartState.installed===false?'<small>Install Smartmontools from smartmontools.org, then Read SMART again. Administrator permission may be required.</small>':'')+'</div>';
+}
+async function smartAction(number,action){
+ if(smartUiBusy)return;
+ const d=hw.disks?.find(x=>x.number===number);if(!d?.pnp)return toast('Refresh hardware first.');
+ if(action==='long'&&!confirm('Start an extended SMART self-test? Recover important files first. Keep the disk connected until the test finishes.'))return;
+ if(action==='short'&&!confirm('Start the short SMART self-test on this disk?'))return;
+ smartUiBusy=true;updateEjectControls();toast(action==='read'?'Reading SMART diagnostics…':'Sending SMART test command…');
+ try{smartState=await api('smart_diagnostics',number,d.pnp,action);toast(action==='read'?'SMART reading complete':'SMART command sent; read SMART to check progress')}
+ catch(e){toast(err(e));try{smartState=await api('smart_info')}catch{}}
+ finally{smartUiBusy=false;if(current==='drives'){const scroll=$('main').scrollTop;render();$('main').scrollTop=scroll}}
+}
+function driveRow(d){
+ const key=diskRowKey(d),letters=mountedLetters(d),health=String(d.health||'Unknown'),system=d.boot||d.system||(d.parts||[]).some(v=>String(v.letter).toUpperCase()==='C'),open=expandedDisks.has(key);
+ const busy=job.state==='running',volumes=(d.parts||[]).map(v=>{const letter=String(v.letter||'').toUpperCase(),mounted=/^[A-Z]$/.test(letter),total=Number(v.total),free=Number(v.free),measured=v.total!=null&&v.free!=null&&total>0&&free>=0&&free<=total,used=measured?100*(1-free/total):0;return `<div class="partition"><div class="volume">${E(mounted?letter+':':'—')}</div><div><strong>${E(v.label||v.filesystem||'Unmounted partition')}</strong>${measured?`<div class="bar"><i style="width:${used}%"></i></div><small>${GB(free)} free · ${GB(total)} volume</small>`:'<small>Volume space unavailable</small>'}</div><button class="secondary" ${!mounted||busy?'disabled':''} onclick="scanDialog(${Number(d.number)},'${mounted?letter:''}')">Index volume</button></div>`}).join('');
+ return `<details class="drive compact-drive${key===driveArrivalKey?' newly-connected':''}" data-disk="${E(key)}" ${open?'open':''}><summary><span class="disk-chevron" aria-hidden="true">›</span><span class="disk-ident"><strong>${E(letters)}</strong><small>${E(system?'System / boot drive':'Disk '+d.number)}</small></span><span class="disk-model"><strong>${E(d.model||'Unknown drive')}</strong><small>${E(d.bus||'Unknown interface')}</small></span><span class="disk-capacity">${GB(d.size)}</span><span class="disk-health">${pill(health,health.toLowerCase()==='healthy'?'':'warn')}</span></summary><div class="disk-details"><div class="spread"><small>Disk ${E(d.number)} · Serial: ${E(d.serial||'Unknown')} · ${E(d.operational||'Unknown status')}</small><small>OS health, not a SMART self-test</small></div>${system?'<p class="muted">System drive: index under this computer’s PC ID. System and application-data folders are excluded.</p>':''}${volumes||'<p class="muted">No mounted volumes available.</p>'}${smartPanel(d)}${ejectControl(d)}</div></details>`;
+}
+function setDriveRows(open){for(const row of document.querySelectorAll('.compact-drive')){row.open=open;if(open)expandedDisks.add(row.dataset.disk);else expandedDisks.delete(row.dataset.disk)}}
+function drives(){
+ let list=hw.disks||[];const live=new Set(list.map(diskRowKey));if(!live.has(driveArrivalKey))driveArrivalKey='';for(const k of expandedDisks)if(!live.has(k))expandedDisks.delete(k);
+ $('main').innerHTML=page('Digital archive','Drive Studio','Physical disks and read-only cataloging. Newly connected drives are detected automatically while this screen is open.','<div class="row"><button class="secondary" onclick="go(\'drivestats\')">Drive Stats Central</button><button class="secondary" onclick="hardwareRefresh()">Refresh hardware</button></div>')+`<div id="scanjob" class="panel stack" style="margin-bottom:15px"></div><div data-thumbnail-status>${thumbnailStatusHtml()}</div><div class="spread section"><strong>${N(list.length)} connected disks</strong><div class="row"><button class="secondary" onclick="setDriveRows(true)">Expand all</button><button class="secondary" onclick="setDriveRows(false)">Collapse all</button></div></div>`+list.map(driveRow).join('')+(list.length?'':'<div class="empty">No hardware loaded. Refresh to discover connected disks.</div>');
+ for(const row of document.querySelectorAll('.compact-drive'))row.ontoggle=()=>{if(row.open)expandedDisks.add(row.dataset.disk);else expandedDisks.delete(row.dataset.disk)};renderJob()
+}
+let scanNoticeKey='',scanNoticeOpen=false,scanTickBusy=false;
+function catalogTransfer(sid,status=syncState){
+ if(!sid)return '';
+ if((status.published||[]).includes(sid))return '<small>Catalog published to HA</small>';
+ const p=status.catalog_progress?.[sid];
+ if(p&&Number.isFinite(p.pages)&&Number.isFinite(p.total)&&p.total>0){const pct=Math.max(0,Math.min(100,100*p.pages/p.total));return '<div class="stack" style="gap:3px"><small>'+E(p.direction==='download'?'Downloading':'Uploading')+' catalog · '+pct.toFixed(1)+'% ('+N(p.pages)+' / '+N(p.total)+' pages)</small><div class="diag-track" role="progressbar" aria-label="Catalog transfer" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+(p.error?'<small>'+E(p.error)+'</small>':'')+'</div>'}
+ return '<small>'+E(p?.error||'Catalog transfer queued')+'</small>';
+}
+function scanResult(j,s,cfg,records){
+ const c=j.counts||{},r=records.find(x=>x.scan_id===j.scan_id&&j.scan_id),row=(s.rows||[]).find(x=>j.scan_id&&x[1]===j.scan_id),complete=j.state==='complete';
+ const partial=complete&&(j.report_status==='partial'||r?.status==='partial'||Number(c.errors)>0||Number(c.skipped_links)>0||String(j.message).includes('partial'));
+ const title=complete?(partial?'Scan completed with warnings':'Scan completed successfully'):j.state==='cancelled'?'Scan cancelled':'Scan failed';
+ const tone=complete?(partial?'warn':'good'):j.state==='cancelled'?'warn':'bad';
+ let syncText='No completed report to synchronize.';
+ if(complete){if(row?.[2]==='accepted')syncText='Home Assistant confirmed the scan report.';else if(row&&row[2]!=='queued')syncText='Home Assistant sync needs attention: '+(row[3]||row[2]);else if(!cfg.scan_paired)syncText='Saved locally. Scan pairing key not configured.';else if(!cfg.enabled)syncText='Saved locally. Automatic scan sync is paused.';else if(s.error)syncText='Saved locally. Sync needs attention: '+s.error;else if(row?.[2]==='queued')syncText='Saved locally. Waiting for Home Assistant confirmation.';else syncText='Saved locally. Waiting for scan report synchronization.'}
+ return {title,tone,complete,partial,syncText,asset:j.asset_id||r?.asset_id||'Drive',letter:j.volume_letter||r?.volume_letter||'',model:j.model||r?.model||'',sid:j.scan_id||'',seconds:Math.max(0,Math.round((j.ended||j.started||0)-(j.started||0))),counts:c};
+}
+function scanResultHtml(r,notice){
+ const name=items.find(i=>i.id===r.asset)?.name||r.model;
+ return `<div class="spread"><div><div class="eyebrow">DRIVE STUDIO · SCAN RESULT</div><div class="scan-result-title">${E(r.title)}</div>${r.complete?'<p>Review the result, safely eject this drive and insert the next one. Verify its HD label before scanning.</p>':''}</div>${notice?'<button class="plain" aria-label="Dismiss scan notification" onclick="dismissScanNotice()">✕</button>':pill(r.tone==='good'?'Complete':r.tone==='warn'?'Attention':'Failed',r.tone==='good'?'':r.tone)}</div><div><strong>${E(r.asset)}${name?' · '+E(name):''}</strong><br><small>${E(r.letter?r.letter+': · ':'')}${N(r.seconds)} seconds elapsed</small></div><div class="scan-result-grid">${[['files','Files indexed'],['photos','Photos'],['videos','Videos'],['documents','Documents']].map(([k,l])=>`<div><small>${l}</small><b>${N(r.counts[k])}</b></div>`).join('')}</div>${r.partial?`<div class="notice"><strong>${N(r.counts.errors)} scan errors · ${N(r.counts.skipped_links)} skipped links</strong><br>Catalog saved, but some entries could not be indexed. Review the scan errors.</div>`:!r.complete?`<div class="notice">${E(job.message)}</div>`:''}<div class="scan-result-sync" role="status">${E(r.syncText)}</div><div class="row">${r.complete&&r.sid?'<button onclick="openScanCatalog(false)">Explore files</button>':''}${r.complete&&r.sid&&r.partial?'<button class="secondary" onclick="openScanCatalog(true)">Review errors</button>':''}${notice?'<button class="secondary" onclick="dismissScanNotice()">Done</button>':'<button class="secondary" onclick="showScanNotice()">Show summary</button>'}</div>`;
+}
+function dismissScanNotice(){scanNoticeOpen=false;const el=$('scanFinish');if(el)el.innerHTML=''}
+function showScanNotice(){scanNoticeOpen=true;updateScanNotice()}
+function openScanCatalog(errors){if(!job.scan_id)return;selectedCatalog=job.scan_id;filter=errors?'errors':'all';folder='';query='';offset=0;dismissScanNotice();go('files')}
+function updateScanNotice(){
+ const el=$('scanFinish');if(!el||!['complete','cancelled','error'].includes(job.state))return;
+ const key=job.scan_id||String(job.started||'')+':'+job.state;
+ if(key!==scanNoticeKey){scanNoticeKey=key;scanNoticeOpen=true}
+ if(!scanNoticeOpen)return;
+ const r=scanResult(job,syncState,settings,catalogs),content=scanResultHtml(r,true);
+ if(el.dataset.content!==content||!el.firstChild){el.dataset.content=content;el.innerHTML=`<section class="scan-finish stack ${r.tone}" role="region" aria-label="Scan result">${content}</section>`}
+}
+function renderJob(){let el=$('scanjob');if(!el)return;
+ if(['complete','cancelled','error'].includes(job.state)){const r=scanResult(job,syncState,settings,catalogs);el.className='panel stack scan-panel-result '+r.tone;const entry=reportRows(r.asset).find(x=>x.report.scan_id===r.sid);const item=items.find(i=>i.id===r.asset),html=entry?diagnosticPanel(item,entry,true,true):scanResultHtml(r,false);if(el.dataset.diagHtml!==html){el.dataset.diagHtml=html;el.innerHTML=html;if(entry)loadDriveReportPhoto(item,el)}return}
+ if((!job.state||job.state==='idle')&&catalogs.length){const recent=catalogs[0],item=items.find(i=>i.id===recent.asset_id),html=diagnosticPanel(item,reportRows(recent.asset_id)[0],true,true);if(el.dataset.diagHtml!==html){el.dataset.diagHtml=html;el.innerHTML=html;loadDriveReportPhoto(item,el)}return}delete el.dataset.diagHtml;el.className='panel stack';let c=job.counts||{};el.innerHTML=`<div class="spread"><strong>${E(job.message||'Ready to index')}</strong>${pill(job.state||'idle',job.state==='running'?'warn':'')}</div>${job.state==='running'?`<small>${E(job.asset_id||'')} · ${E(job.volume_letter||'')}:</small><div class="grid">${['files','photos','videos','documents','errors'].map(k=>`<div><small>${k}</small><h3>${N(c[k])}</h3></div>`).join('')}</div><small>Elapsed: ${N(Math.max(0,Math.floor(Date.now()/1000-(job.started||Date.now()/1000))))} s</small><button class="danger" onclick="api('stop_scan')">Cancel scan</button>`:''}`
+}
+function identityText(x){return String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function identitySerial(x){const s=identityText(x);return !s||/^(UNKNOWN|NONE|NA|NOTAVAILABLE|DEFAULT|0+|1234567890|C000BBBBAAAA)$/.test(s)?'':s}
+function nominalCapacity(x){const m=String(x??'').replace(/,/g,'').match(/(\d+(?:\.\d*)?)\s*(TB|TBYTES?|GB|GBYTES?|MB|MBYTES?|TIB|GIB|MIB|BYTES?)\b/i);if(!m)return 0;const u=m[2].toUpperCase(),p=u[0]==='T'?4:u[0]==='G'?3:u[0]==='M'?2:0;return Number(m[1])*(u.includes('IB')?1024:1000)**p}
+function driveCandidates(d,assets,reports){
+ const drives=assets.filter(i=>i.category==='Hard drive'),ds=identitySerial(d.serial),dm=identityText(d.model),size=Number(d.size)||0;
+ const sameSize=n=>size>0&&n>0&&Math.abs(size-n)/Math.max(size,n)<=0.08;
+ const seenSerial=new Set(reports.filter(r=>ds&&identitySerial(r.serial)===ds).map(r=>r.asset_id));
+ const rows=drives.map(i=>{
+   const is=identitySerial(i.serial),im=identityText(i.model),brand=identityText(i.brand),name=identityText(i.name);
+   const serial=Boolean(ds&&is&&ds===is),model=Boolean(dm.length>=5&&im.length>=5&&(dm.includes(im)||im.includes(dm))),maker=Boolean(brand.length>=3&&dm.includes(brand)),named=Boolean(dm.length>=5&&name.includes(dm)),capacity=sameSize(nominalCapacity(i.capacity));
+   const previous=reports.some(r=>r.asset_id===i.id&&sameSize(Number(r.capacity_bytes))&&identityText(r.model)===dm&&identityText(r.serial)===identityText(d.serial)&&!!dm);
+   const reasons=[];if(serial)reasons.push('Registered serial matches');if(model||named)reasons.push('Model matches');if(maker)reasons.push('Manufacturer matches');if(capacity)reasons.push('Similar capacity');if(previous)reasons.push('Previously indexed with this detected identity');if(ds&&is&&ds!==is)reasons.push('Serial differs — verify sticker');
+   const score=(serial?100:0)+(previous?35:0)+(model||named?30:0)+(maker?10:0)+(capacity?12:0);
+   return {item:i,score,serial,capacity,previous,reasons};
+ }).sort((a,b)=>b.score-a.score||a.item.id.localeCompare(b.item.id,undefined,{numeric:true}));
+ const exact=rows.filter(x=>x.serial),auto=exact.length===1&&seenSerial.size<=1&&(!seenSerial.size||seenSerial.has(exact[0].item.id))?exact[0].item.id:'';
+ return {rows,auto};
+}
+function computerOwnedEligible(d){return !!(d.boot||d.system||['sata','ata','nvme','sas','raid','scsi'].includes(String(d.bus||'').toLowerCase()))&&!['usb','1394','sd','mmc'].includes(String(d.bus||'').toLowerCase())}
+async function startComputerIndex(disk,letter){
+ const id=settings.pc_id,d=hw.disks.find(x=>x.number===disk);
+ if(!/^PC-\d{3,}$/.test(id||'')||!d||!computerOwnedEligible(d))return toast('Configure this computer in Settings and refresh hardware first.');
+ if(!$('pcIndexVerified')?.checked)return toast('Confirm the selected computer volume.');
+ try{job=await api('start_scan',disk,letter,id);dismissScanNotice();closeModal();renderJob();updateScanNotice()}catch(e){toast(err(e))}
+}
+function scanDialog(disk,letter,forceHD=false){
+ const d=hw.disks.find(x=>x.number===disk);if(!d)return toast('Refresh hardware first.');
+ if(computerOwnedEligible(d)&&!forceHD){
+  const id=settings.pc_id||'';
+  if(!/^PC-\d{3,}$/.test(id))return toast('Set this computer’s registered PC ID in Settings first.');
+  modal(`<h2>Index ${E(id)} / ${E(letter)}:</h2><p>${E(d.model)} · ${GB(d.size)}</p><p>Save this volume under its existing computer record. No HD number or additional sticker is needed.</p><p class="notice">Read-only metadata index. Standard Windows, Program Files, ProgramData and user AppData folders, recycle bin and Collective storage are excluded. File names and paths will sync to paired Windows workstations when enabled. No source files are copied.</p><label class="row section"><input type="checkbox" id="pcIndexVerified"> Confirm this is the intended internal volume.</label><div class="row section"><button id="confirmPCIndex" disabled>Index computer volume</button><button class="secondary" id="useHDInstead">Use a separate HD asset</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`);
+  $('pcIndexVerified').onchange=()=>$('confirmPCIndex').disabled=!$('pcIndexVerified').checked;
+  $('confirmPCIndex').onclick=()=>startComputerIndex(disk,letter);
+  $('useHDInstead').onclick=()=>scanDialog(disk,letter,true);return;
+ }
+ const {rows,auto}=driveCandidates(d,items,catalogs),q=rows.filter(x=>x.score>0);
+ modal(`<h2>Identify connected drive</h2><p>${E(d.model)} · ${E(d.serial||'Unknown serial')} · ${GB(d.size)}</p><p class="notice">Windows may report the USB adapter instead of the physical drive. Model and serial differences do not exclude an asset. Verify the physical sticker. Only index stable drives.</p><div class="field"><label>Choose registered asset</label><input id="scansearch" placeholder="Search ID, name, model, serial or capacity"><select id="scanasset" size="8" style="width:100%"></select><small id="scanmatch" role="status"></small></div><label class="row section"><input type="checkbox" id="scanverified"> I verified the physical drive or its asset label.</label><div class="row section"><button id="confirmScan" disabled>Confirm &amp; index ${E(letter)}:</button><button class="secondary" id="registerDrive">Register new drive</button><button class="secondary" onclick="closeModal()">Cancel</button></div><p class="muted" style="margin-top:10px">${q.length?E(q.length)+' potential matches shown first. All registered drives remain selectable.':'No strong match. Search or choose any registered drive.'}</p>`);
+ const select=$('scanasset'),search=$('scansearch'),confirm=$('confirmScan'),verified=$('scanverified');
+ const update=()=>{const r=rows.find(x=>x.item.id===select.value);$('scanmatch').textContent=r?r.reasons.join(' · ')||'No matching hardware evidence — verify the asset label.':'Select a registered drive.';confirm.disabled=!r||!verified.checked};
+ const populate=(chosen='')=>{const term=search.value.toLowerCase().trim();select.replaceChildren();for(const x of rows){const i=x.item,description=[i.id,i.name,i.brand,i.model,i.capacity,i.serial].filter(Boolean).join(' · ');if(term&&!description.toLowerCase().includes(term))continue;const o=document.createElement('option');o.value=i.id;o.textContent=(x.score>0?'★ ':'')+description;select.append(o)}select.value=chosen;update()};
+ populate(auto);search.oninput=()=>{const prev=select.value;populate(prev)};select.onchange=()=>{verified.checked=false;update()};verified.onchange=update;
+ confirm.onclick=()=>beginScan(disk,letter);$('registerDrive').onclick=()=>{go('register');if($('f-category'))$('f-category').value='Hard drive';if($('f-model'))$('f-model').value=d.model||'';if($('f-capacity'))$('f-capacity').value=GB(d.size);toast('Register using the physical drive sticker, then return to Drive Studio.')};
+ if(!inventoryReady)toast('Shared inventory unavailable. Reconnect to load registered drives.');
+}
+async function beginScan(d,l){try{const id=$('scanasset')?.value;if(!$('scanverified')?.checked||!items.some(i=>i.id===id&&i.category==='Hard drive'))return toast('Select and verify a registered drive.');job=await api('start_scan',d,l,id);dismissScanNotice();closeModal();renderJob();updateScanNotice()}catch(e){toast(err(e))}}
+
+const PHOTO_SIZES=[48,80,120,200];let photoSize=80,photoMode='gallery',photoRun=0,photoObserver=null,photoPending=[],photoLoading=false,fileRun=0,previewRun=0;
+try{const v=Number(localStorage.getItem('gcPhotoSize'));if(PHOTO_SIZES.includes(v))photoSize=v;photoMode=localStorage.getItem('gcPhotoMode')==='list'?'list':'gallery'}catch{}
+function photoGalleryActive(){return filter==='photos'&&photoMode==='gallery'}
+function clearPhotoRequests(){photoRun++;photoPending=[];if(photoObserver){photoObserver.disconnect();photoObserver=null}}
+function selectPhotoSize(n){if(!PHOTO_SIZES.includes(n))return;photoSize=n;try{localStorage.setItem('gcPhotoSize',String(n))}catch{}const grid=$('photoGrid');if(grid){grid.style.setProperty('--tile',n+'px');grid.classList.toggle('tiny',n===48)}document.querySelectorAll('[data-photo-size]').forEach(b=>{b.classList.toggle('active',Number(b.dataset.photoSize)===n);b.setAttribute('aria-pressed',String(Number(b.dataset.photoSize)===n))})}
+function photoView(mode){photoMode=mode;try{localStorage.setItem('gcPhotoMode',mode)}catch{}files()}
+let thumbnailJob={state:'idle'};
+function thumbnailAvailability(id,sid){
+ const shared=items.find(x=>x.id===id)?.latest_scan;
+ const r=sid?(catalogs.find(x=>x.scan_id===sid)||(shared?.scan_id===sid?shared:null)):shared;
+ const lib=syncState.thumbnail_library;
+ const scanId=sid||r?.scan_id;
+ const n=lib?.scans?.find(x=>x.sid===scanId)?.count;
+ const total=r?.counts?.photos;
+ const known=Number.isFinite(total),ready=Number.isFinite(n)?n:lib&&scanId?0:null;
+ const label=!known?'Photo count unknown':total===0?'No indexed photos':ready===null?'Thumbnail status unknown':ready>=total?'Photos available offline':ready>0?'Partial thumbnails':'No shared thumbnails';
+ return '<div class="thumb-availability">'+pill(label,ready!==null&&known&&ready>=total&&total>0?'':'warn')+(known&&total>0?'<small>'+E(ready===null?'—':N(ready))+' / '+N(total)+' on HA</small>':'')+'</div>';
+}
+function thumbnailLibraryPanel(){
+ const l=syncState.thumbnail_library,d=computeDriveStats(items);
+ if(!l)return '<div class="panel diag-note">Shared thumbnail library status unavailable. Check HA connection.</div>';
+ const scans=new Map((l.scans||[]).map(x=>[x.sid,x.count]));
+ const indexed=d.rows.reduce((n,x)=>n+(Number(x.report?.counts?.photos)||0),0);
+ const ready=d.rows.reduce((n,x)=>n+(scans.get(x.report?.scan_id)||0),0);
+ const pct=indexed?Math.min(100,100*ready/indexed):0;
+ return '<div class="panel stack"><div class="spread"><h2>Offline photo library</h2><strong>'+E(indexed?pct.toFixed(1)+'%':'—')+'</strong></div><div class="diag-track"><i style="width:'+pct+'%"></i></div><div class="diag-grid">'+statsTile('Shared thumbnails',N(ready),N(indexed)+' indexed photos','photos')+statsTile('Library storage',statsSize(l.bytes),statsSize(l.limit)+' limit','storage')+statsTile('HA free space',statsSize(l.free),statsSize(l.reserve)+' reserve','storage')+'</div><p class="diag-note">'+E(syncState.thumbnail_error||'Windows generates previews; HA stores them. Latest accepted scans only.')+'</p></div>';
+}
+function thumbnailButton(sid){
+ if(!/^[0-9a-f-]{36}$/i.test(sid||''))return '';
+ return '<button class="secondary" data-thumbnail-start="'+E(sid)+'" '+(thumbnailJob.state==='running'||job.state==='running'?'disabled':'')+' onclick="generateThumbnails(\''+E(sid)+'\')">Generate all thumbnails</button>';
+}
+async function generateThumbnails(sid){
+ const r=catalogs.find(x=>x.scan_id===sid);
+ if(!r)return toast('Choose a saved catalog first.');
+ if(!confirm('Generate offline thumbnails for '+N(r.counts?.photos)+' indexed photos? Keep the original drive connected. Thumbnails will synchronize to HA after generation. Pending thumbnails require local storage until confirmed.'))return;
+ try{thumbnailJob=await api('start_thumbnails',sid);updateThumbnailStatus();updateEjectControls()}catch(e){toast(err(e))}
+}
+async function stopThumbnailJob(){try{await api('stop_thumbnails')}catch(e){toast(err(e))}}
+function thumbnailStatusHtml(){
+ const t=thumbnailJob;if(!t.sid||t.state==='idle')return '';
+ const pct=t.total?Math.min(100,100*t.processed/t.total):0;
+ return '<div class="panel stack"><div class="spread"><strong>'+E(t.asset)+' · Offline thumbnails</strong>'+pill(t.state,t.state==='error'?'bad':t.state==='running'?'warn':'')+'</div><div class="diag-track" role="progressbar" aria-label="Thumbnail generation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><small>'+N(t.processed)+' / '+N(t.total)+' processed · '+N(t.saved)+' saved · '+N(t.failed)+' unavailable</small><small>'+E(t.message||'')+'</small>'+(t.state==='running'?'<button class="secondary" onclick="stopThumbnailJob()">Stop generation</button>':'')+'</div>';
+}
+function updateThumbnailStatus(){
+ for(const el of document.querySelectorAll('[data-thumbnail-status]'))el.innerHTML=thumbnailStatusHtml();
+ for(const b of document.querySelectorAll('[data-thumbnail-start]'))b.disabled=thumbnailJob.state==='running'||job.state==='running';
+}
+function photoControls(){return '<div class="photo-toolbar"><button class="secondary '+(photoMode==='list'?'active':'')+'" onclick="photoView(\'list\')">List</button><button class="secondary '+(photoMode==='gallery'?'active':'')+'" onclick="photoView(\'gallery\')">Thumbnails</button>'+PHOTO_SIZES.map((n,i)=>'<button class="secondary '+(n===photoSize?'active':'')+'" data-photo-size="'+n+'" aria-pressed="'+(n===photoSize)+'" onclick="selectPhotoSize('+n+')">'+['Tiny','Small','Medium','Large'][i]+'</button>').join('')+'<button class="secondary" onclick="photoCacheInfo()">Cache</button>'+thumbnailButton(selectedCatalog)+'</div><div data-thumbnail-status>'+thumbnailStatusHtml()+'</div><p class="photo-preview-note">Cached thumbnails work offline. New previews require the original healthy drive on the scanning computer. Double-click a photo to enlarge. Ctrl + mouse wheel changes thumbnail size.</p>'}
+function previewImage(data,cls){const img=document.createElement('img');img.className=cls||'';img.alt='Indexed photograph';img.src='data:image/jpeg;base64,'+data;return img}
+function photoPlaceholder(text){const e=document.createElement('span');e.className='photo-placeholder';e.textContent=text;return e}
+async function pumpPhotoPreviews(){
+ if(photoLoading)return;photoLoading=true;
+ try{while(photoPending.length){const first=photoPending[0],batch=[];while(batch.length<8&&photoPending.length&&photoPending[0].sid===first.sid&&photoPending[0].token===first.token)batch.push(photoPending.shift());const token=first.token,sid=first.sid;if(token!==photoRun||current!=='files')continue;
+ let result;try{result=await api('preview_batch',sid,batch.map(x=>x.row.path),false)}catch(e){result=batch.map(x=>({path:x.row.path,state:'unavailable',message:err(e)}))}
+ if(token!==photoRun||current!=='files')continue;
+ const map=new Map(result.map(r=>[r.path,r]));for(const x of batch){if(!x.tile.isConnected)continue;const r=map.get(x.row.path)||{};if(r.state==='busy'&&x.retry<3){x.retry++;photoPending.push(x);continue}const slot=x.tile.querySelector('.photo-placeholder, img');if(!slot)continue;if(r.jpeg){slot.replaceWith(previewImage(r.jpeg));x.tile.title=x.row.path+' · '+(r.state==='cached'?'Cached preview':'Preview')}else{slot.textContent=r.state==='offline'?'Offline':r.state==='busy'?'Busy':'No preview';x.tile.title=x.row.path+' · '+(r.message||'Preview unavailable')}}
+ if(result.some(r=>r.state==='busy'))await new Promise(resolve=>setTimeout(resolve,400));
+ }}finally{photoLoading=false;if(photoPending.length)queueMicrotask(pumpPhotoPreviews)}
+}
+function renderPhotoRows(rows,sid){
+ const grid=$('photoGrid');if(!grid)return;clearPhotoRequests();const token=photoRun;grid.replaceChildren();
+ const queue=(tile,row)=>{photoPending.push({tile,row,sid:row.scan_id||sid,token,retry:0});pumpPhotoPreviews()};
+ if('IntersectionObserver' in window)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver?.unobserve(e.target);const row=e.target._photoRow;if(row)queue(e.target,row)}},{root:null,rootMargin:'100px'});
+ for(const r of rows){const tile=document.createElement('button');tile.type='button';tile.className='photo-tile';tile.title=r.path;tile.setAttribute('aria-label',r.name);tile._photoRow=r;tile.append(photoPlaceholder('Preview'));const name=document.createElement('span');name.className='photo-name';name.textContent=r.name+(sid==='all'?' · '+fileDrive(r):'');tile.append(name);tile.onclick=()=>{grid.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));tile.classList.add('selected');$('photoSelection').textContent=fileDrive(r)+' · '+r.path};tile.ondblclick=()=>openPhotoPreview(r.scan_id||sid,r);tile.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openPhotoPreview(r.scan_id||sid,r)}};grid.append(tile);if(photoObserver)photoObserver.observe(tile);else queue(tile,r)}
+ grid.onwheel=e=>{if(e.ctrlKey){e.preventDefault();const i=PHOTO_SIZES.indexOf(photoSize);selectPhotoSize(PHOTO_SIZES[Math.max(0,Math.min(3,i+(e.deltaY<0?1:-1)))])}};
+}
+async function openPhotoPreview(sid,r){
+ const token=++previewRun;modal('<div class="spread"><h2>'+E(r.name)+'</h2><button class="secondary" onclick="closeModal()">Close</button></div><p class="photo-preview-note">'+E(r.path)+'</p><div id="largePhoto"><p>Loading preview…</p></div>');const el=$('largePhoto');
+ try{let result=await api('preview_batch',sid,[r.path],true),v=result[0]||{};if(v.state==='busy'){await new Promise(resolve=>setTimeout(resolve,600));if(token!==previewRun||$('largePhoto')!==el)return;v=(await api('preview_batch',sid,[r.path],true))[0]||{}}
+ if(token!==previewRun||$('largePhoto')!==el)return;el.replaceChildren();if(v.jpeg)el.append(previewImage(v.jpeg,'photo-large'));const p=document.createElement('p');p.className='photo-preview-note';p.textContent=v.message||(v.jpeg?'Image preview':'Preview unavailable');el.append(p)
+ }catch(e){if($('largePhoto')===el)el.textContent=err(e)}
+}
+async function photoCacheInfo(){try{const r=await api('preview_cache_info');modal('<h2>Local photo preview cache</h2><p>'+N(r.count)+' thumbnails · '+(r.bytes/1048576).toFixed(1)+' MB total · '+N(r.pinned||0)+' retained offline</p><p class="photo-preview-note">Only this computer stores these previews. Bulk-generated thumbnails are retained outside the temporary browsing-cache limit. Clearing the temporary cache preserves unsent thumbnails and the shared HA library, originals and file catalogs.</p><div class="row section"><button class="danger" onclick="clearPhotoCacheData()">Clear preview cache</button><button class="secondary" onclick="closeModal()">Close</button></div>')}catch(e){toast(err(e))}}
+async function clearPhotoCacheData(){if(!confirm('Clear cached photo previews only?'))return;try{await api('clear_preview_cache');closeModal();files();toast('Photo preview cache cleared')}catch(e){toast(err(e))}}
+
+function latestFileCatalogs(){
+ const seen=new Map();for(const r of [...catalogs].sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))||String(b.scan_id).localeCompare(String(a.scan_id)))){
+  const key=String(r.asset_id||'').toUpperCase()+'|'+String(r.volume_letter||'').toUpperCase();
+  if(!seen.has(key))seen.set(key,r)
+ }return [...seen.values()]
+}
+function fileDrive(r){return [r.asset_id,r.volume_letter?r.volume_letter+':':'',r.pc_id].filter(Boolean).join(' · ')}
+function fileLocation(r){const item=items.find(i=>i.id===r.asset_id),loc=items.find(i=>i.id===item?.location);return loc?.name||item?.location||''}
+function files(){
+ clearPhotoRequests();fileRun++;
+ if(!selectedCatalog||selectedCatalog!=='all'&&!catalogs.some(r=>r.scan_id===selectedCatalog))selectedCatalog='all';
+ const global=selectedCatalog==='all',latest=latestFileCatalogs(),r=global?{counts:Object.fromEntries(['folders','photos','videos','documents','other','errors'].map(k=>[k,latest.reduce((n,x)=>n+Number(x.counts?.[k]||0),0)]))}:catalogs.find(x=>x.scan_id===selectedCatalog);
+ const options='<option value="all" '+(global?'selected':'')+'>All indexed drives ('+latest.length+' volumes)</option>'+catalogs.map(x=>'<option value="'+E(x.scan_id)+'" '+(selectedCatalog===x.scan_id?'selected':'')+'>'+E(x.asset_id+(x.volume_letter?' / '+x.volume_letter+':':'')+' · '+(x.scanned_on_pc||'Local')+' · '+(x.model||'')+' · '+String(x.created||'').slice(0,10))+'</option>').join('');
+ const toolbar='<div class="toolbar"><select id="catalogselect" aria-label="Search scope" onchange="changeFileScope(this.value)">'+options+'</select><input id="query" value="'+E(query)+'" placeholder="Search indexed paths…" onkeydown="if(event.key===\'Enter\')searchFiles()"><button onclick="searchFiles()">Search</button></div>';
+ const scope=global?'All indexed drives · latest saved catalog per drive/volume':folder||'All indexed paths';
+ const navigation='<div class="row" style="margin-bottom:10px"><button class="secondary" onclick="folder=\'\';offset=0;files()">All paths</button><button class="secondary" onclick="upFolder()" '+(folder&&!global?'':'disabled')+'>Up one level</button><small>'+E(scope)+'</small></div>';
+ const filters='<div class="panel filters">'+[['all','All entries'],['folders','Folders'],['photos','Photos'],['videos','Videos'],['documents','Documents'],['other','Other files'],['errors','Scan errors']].map(([k,l])=>'<button class="'+(filter===k?'active':'')+'" onclick="filter=\''+k+'\';folder=\'\';offset=0;files()">'+l+' '+(k==='all'?'':N(r?.counts?.[k]))+'</button>').join('')+'</div>';
+ const table=photoGalleryActive()?'<p id="photoSelection" class="photo-preview-note"></p><div id="photoGrid" class="photo-grid '+(photoSize===48?'tiny':'')+'" style="--tile:'+photoSize+'px"></div>':'<div class="tablewrap"><table><thead><tr>'+(global?'<th>Drive / PC</th>':'')+'<th>Name / path</th><th>Type</th><th>Size</th><th>Modified</th></tr></thead><tbody id="frows"></tbody></table></div>';
+ $('main').innerHTML=page('Offline digital catalog','File Explorer','Search saved filenames and paths across indexed drives, even when disconnected.')+toolbar+
+ (catalogs.length&&r?'<div class="explorer">'+filters+'<div>'+navigation+(filter==='photos'?photoControls():'')+table+'<div class="row section"><button id="fprev" class="secondary" onclick="offset=Math.max(0,offset-200);loadFiles()" disabled>Previous</button><span id="fpage">Searching…</span><button id="fnext" class="secondary" onclick="offset+=200;loadFiles()" disabled>Next</button></div><p id="fscope" class="photo-preview-note"></p></div></div>':'<div class="empty">No saved catalogs found.</div>');
+ if(catalogs.length&&r)loadFiles()
+}
+function changeFileScope(sid){query=$('query').value;selectedCatalog=sid;folder='';offset=0;files()}
+function searchFiles(){query=$('query').value;folder='';offset=0;files()}
+function upFolder(){if(selectedCatalog==='all')return;if(/^[A-Za-z]:[\\/]?$/.test(folder)){folder='';offset=0;files();return}folder=folder.replace(/[\\/]+$/,'').replace(/[\\/][^\\/]*$/,'');if(/^[A-Za-z]:$/.test(folder))folder+='\\';offset=0;files()}
+async function loadFiles(){
+ clearPhotoRequests();const token=++fileRun,sid=selectedCatalog,global=sid==='all';
+ if($('fprev'))$('fprev').disabled=true;if($('fnext'))$('fnext').disabled=true;if($('fpage'))$('fpage').textContent='Searching…';
+ try{
+  const result=global?await api('files_all',filter,query,offset):await api('files',sid,filter,query,folder,offset);
+  if(token!==fileRun||current!=='files')return;
+  const rows=global?result.rows:result;
+  if(photoGalleryActive())renderPhotoRows(rows,sid);
+  else if($('frows')){
+   $('frows').innerHTML='';
+   for(const r of rows){
+    const tr=document.createElement('tr'),source=r.scan_id||sid,loc=fileLocation(r);
+    tr.innerHTML=(global?'<td><strong>'+E(r.asset_id)+'</strong><br><small>'+E([r.volume_letter?r.volume_letter+':':'',r.pc_id].filter(Boolean).join(' · '))+'</small>'+(loc?'<br><small>'+E(loc)+'</small>':'')+'</td>':'')+
+     '<td><strong>'+E(r.name)+'</strong><br><small>'+E(r.path)+'</small></td><td>'+E(r.type)+'</td><td>'+(r.size==null?'—':N(r.size)+' B')+'</td><td>'+E(r.modified)+'</td>';
+    tr.style.cursor='pointer';tr.ondblclick=()=>{if(r.type==='folder'){selectedCatalog=source;folder=r.path;filter='all';query='';offset=0;files()}else if(r.type==='photos')openPhotoPreview(source,r);else modal('<h2>'+E(r.name)+'</h2><p>'+E(fileDrive(r))+'</p><p>'+E(r.path)+'</p><p class="section">'+E(r.type)+'</p><p>'+(r.size==null?'':N(r.size)+' bytes')+'</p><button class="secondary" onclick="closeModal()">Close</button>')};
+    $('frows').append(tr)
+   }
+  }
+  if(!$('fpage'))return;
+  $('fpage').textContent=rows.length?(offset+1)+'–'+(offset+rows.length):'No matching entries';
+  $('fprev').disabled=offset===0;$('fnext').disabled=global?!result.has_more:rows.length<200;
+  $('fscope').textContent=global?result.catalog_count+' saved volume catalogs available locally. Sync to include newly indexed drives.'+(result.unavailable?.length?' Some catalogs could not be read: '+result.unavailable.join(', '):''):'';
+ }catch(e){if(token===fileRun){if($('fpage'))$('fpage').textContent='Search failed';if($('fprev'))$('fprev').disabled=offset===0;toast(err(e))}}
+}
+let bulkLabelSelected=new Set();
+function labels(){ $('main').innerHTML=page('Brother label studio','Labels & printing','Preview and queue current labels.')+(!inventoryReady?disconnected():'')+`<div class="panel"><div class="toolbar"><select id="labelid">${items.map(i=>`<option value="${E(i.id)}">${E(i.id+' · '+i.name)}</option>`).join('')}</select><button onclick="previewLabel($('labelid').value)">Preview label</button><button class="secondary" onclick="printLabel($('labelid').value)">Print label</button></div></div><div class="panel section"><h2>Bulk reprint</h2><p>Updated labels use larger text and readable QR information. Location changes do not require reprinting.</p><div class="toolbar"><select id="bulkLabelStatus" onchange="bulkLabelRows()"><option value="outdated">Need updating / untracked</option><option value="all">All labels</option><option value="current">Current</option></select><select id="bulkLabelCat" onchange="bulkLabelRows()"><option value="">All categories</option>${cats.map(c=>`<option>${E(c)}</option>`).join('')}</select><select id="bulkLabelLoc" onchange="bulkLabelRows()"><option value="">All locations</option>${items.filter(i=>['Location','Storage tote'].includes(i.category)).map(i=>`<option value="${E(i.id)}">${E(i.id+' · '+i.name)}</option>`).join('')}</select></div><div class="row"><button class="secondary" onclick="bulkLabelToggle(true)">Select shown</button><button class="secondary" onclick="bulkLabelToggle(false)">Clear selection</button><button onclick="printBulkLabels()">Queue selected</button><span id="bulkLabelCount"></span></div><div id="bulkLabelList" class="stack section" style="max-height:500px;overflow:auto"></div></div>`;bulkLabelRows()}
+function bulkLabelFiltered(){const f=$('bulkLabelStatus').value,c=$('bulkLabelCat').value,l=$('bulkLabelLoc').value;return items.filter(i=>(!c||c===i.category)&&(!l||l===i.location)&&(f==='all'||(f==='current'?i.label_status==='current':i.label_status!=='current')))}
+function bulkLabelRows(){const el=$('bulkLabelList');if(!el)return;el.innerHTML=bulkLabelFiltered().map(i=>`<div class="row"><input type="checkbox" style="width:20px;height:20px" ${bulkLabelSelected.has(i.id)?'checked':''} onchange="bulkLabelCheck('${E(i.id)}',this.checked)"><b>${E(i.id)}</b><span>${E(i.name)}</span><small>${E(i.label_status||'untracked')}${i.label_last_sent?' · '+E(i.label_last_sent.slice(0,10)):''}</small><button class="secondary" onclick="previewLabel('${E(i.id)}')">Preview</button></div>`).join('');$('bulkLabelCount').textContent=bulkLabelSelected.size+' selected'}
+function bulkLabelCheck(id,checked){checked?bulkLabelSelected.add(id):bulkLabelSelected.delete(id);$('bulkLabelCount').textContent=bulkLabelSelected.size+' selected'}
+function bulkLabelToggle(all){if(all)bulkLabelFiltered().forEach(i=>bulkLabelSelected.add(i.id));else bulkLabelSelected.clear();bulkLabelRows()}
+async function printBulkLabels(){if(!bulkLabelSelected.size||printingLabel)return;if(bulkLabelSelected.size>200)return toast('Select up to 200 labels at a time.');if(!confirm('Queue '+bulkLabelSelected.size+' labels?'))return;printingLabel=true;try{const r=await api('print_bulk',[...bulkLabelSelected]);bulkLabelSelected.clear();bulkLabelRows();toast(r.jobs.length+' queued · '+r.skipped+' already pending');refreshInventory()}catch(e){toast(err(e))}finally{printingLabel=false}}
+async function previewLabel(id){try{if(!id)return;let b=await api('label',id);modal(`<h2>${E(id)} · Label preview</h2><img style="width:100%;image-rendering:pixelated" src="data:image/png;base64,${E(b)}"><div class="row section"><button onclick="printLabel('${E(id)}')">Queue print</button><button class="secondary" onclick="closeModal()">Close</button></div>`)}catch(e){toast(err(e))}}let printingLabel=false;
+async function printLabel(id,sid=''){
+ if(!id||printingLabel)return;
+ printingLabel=true;
+ try{
+  if(sid){
+   const d=await api('item',id),latest=d.drive_scans?.[0];
+   if(latest?.scan_id!==sid){
+    const row=(syncState.rows||[]).find(r=>r[1]===sid);
+    if(row?.[2]==='review'){await resolveDialog(sid);toast('Confirm the physical drive identity, then print again.');return}
+    toast('Print paused: HA has not saved this scan as the latest report. Synchronize and verify before printing.');
+    go('sync');return
+   }
+  }
+  if(!confirm('Queue a Brother label for '+id+'?'))return;
+  let r=await api('print_label',id,sid);toast('Print job '+r.job+' queued on HA')
+ }catch(e){toast(err(e))}finally{printingLabel=false}
+}
+function syncPage(){let rows=[...(syncState.rows||[])];const known=new Set(rows.map(r=>r[1]));for(const r of catalogs){if(r.scanned_on_pc===settings.pc_id&&!known.has(r.scan_id)){rows.push([r.asset_id,r.scan_id,'local','Saved locally; waiting for synchronization']);known.add(r.scan_id)}}$('main').innerHTML=page('Local connection','Synchronization','Signed reports and HA confirmations. No router ports or browser shortcuts.','<button onclick="syncNow()">Sync now</button> <button class="secondary" onclick="retryReports()">Retry rejected reports</button>')+peerCards()+`<p>${N(syncState.published?.length)} full catalogs confirmed by HA</p><div class="grid">${metric(rows.filter(r=>r[2]==='accepted').length,'Confirmed')}${metric(rows.filter(r=>['queued','local'].includes(r[2])).length,'Queued / local')}${metric(rows.filter(r=>!['queued','local','accepted'].includes(r[2])).length,'Needs review')}</div>${syncState.error?`<div class="notice section">${E(syncState.error)}</div>`:''}<div class="tablewrap section"><table><thead><tr><th>Asset / scan date</th><th>Report</th><th>File catalog</th><th>Details</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${E(r[0])}<br><small>${E(scanDate(catalogs.find(c=>c.scan_id===r[1])?.created))}</small></td><td>${pill(r[2],r[2]==='review'?'warn':'')}</td><td>${r[2]==='accepted'?catalogTransfer(r[1]):E('Not published')}</td><td>${E(r[3])}</td><td>${r[2]==='review'&&/serial/i.test(r[3])?`<button class="secondary" onclick="resolveDialog('${E(r[1])}')">Review match</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}async function syncNow(retry=false){try{syncState=await api('sync_now',retry);catalogs=await api('catalogs');await refreshInventory();if(current==='sync')syncPage();toast(syncState.error||'Sync queue checked; see report and catalog status')}catch(e){toast(err(e))}}
+async function retryReports(){if(confirm('Re-submit rejected scan reports for HA validation? Existing indexes are kept.'))await syncNow(true)}
+async function resolveDialog(sid){let r=catalogs.find(x=>x.scan_id===sid);if(!r)return toast('Saved scan not found.');try{let d=await api('item',r.asset_id),i=d.item;modal(`<h2>Confirm physical drive identity</h2><p class="notice">Only approve if you have physically verified the drive sticker. A USB bridge can report a shared or misleading serial. This approval applies only to this saved scan; it does not replace the sticker serial.</p><div class="grid"><div class="panel"><small>Registered inventory</small><h3>${E(i.id+' · '+i.name)}</h3><p>${E(i.model)} · ${E(i.capacity)}</p><p>Serial: ${E(i.serial||'Unknown')}</p></div><div class="panel"><small>Windows scan</small><h3>${E(r.model)}</h3><p>${GB(r.capacity_bytes)}</p><p>Serial: ${E(r.serial||'Unknown')}</p></div></div><div class="row section"><button onclick="resolve('${E(sid)}')">Verified — accept this scan</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)}catch(e){toast(err(e))}}async function resolve(sid){if(!confirm('Confirm this scan belongs to the selected physical asset?'))return;try{await api('resolve',sid);closeModal();await syncNow();toast('Scan approved and saved to inventory')}catch(e){toast(err(e))}}
+function settingsPage(){ $('main').innerHTML=page('Configure once','Settings','The desktop uses your existing authenticated Samba share.')+`<div class="panel form"><div class="field wide"><label>Local sync folder</label><input id="share" value="${E(settings.share)}"></div><div class="field"><label>Scan pairing key ${settings.scan_paired?'(saved)':''}</label><input type="password" id="scankey" placeholder="Leave blank to keep existing key"></div><div class="field"><label>Workspace key ${settings.paired?'(saved)':''}</label><input type="password" id="workkey" placeholder="From HA workspace settings"></div><div class="field"><label>Computer asset ID</label><input id="pcid" value="${E(settings.pc_id)}" placeholder="PC-001"></div><div class="field"><label>Automatic scan sync</label><select id="enabled"><option value="yes" ${settings.enabled?'selected':''}>Enabled</option><option value="no" ${settings.enabled?'':'selected'}>Paused</option></select></div><div class="field wide"><small>The workspace key grants inventory editing, AI and printing. Keep it private. The existing scan pairing key remains separate.</small><button onclick="saveSettings()">Save connection</button><button class="secondary" onclick="refreshInventory()">Test inventory connection</button></div></div>`}async function saveSettings(){try{settings=await api('configure',$('share').value,$('workkey').value,$('scankey').value,$('pcid').value.trim().toUpperCase(),$('enabled').value==='yes');toast('Settings saved');render();syncNow();refreshInventory()}catch(e){toast(err(e))}}
+async function tick(){if(scanTickBusy)return;scanTickBusy=true;try{const old=job,next=await api('progress');if(job!==old&&job.started&&(!next.started||next.started<job.started))return;job=next;const oldThumb=JSON.stringify(syncState.thumbnail_library);syncState=await api('sync_status');thumbnailJob=await api('thumbnail_progress');smartState=await api('smart_info');if(oldThumb!==JSON.stringify(syncState.thumbnail_library)&&!detailOpen&&!$('modal').innerHTML){if(current==='inventory')inventoryGrid();else if(current==='drivestats'&&!document.activeElement.matches('input,select,textarea')){const scroll=$('main').scrollTop;drivestats();$('main').scrollTop=scroll}}if(['complete','cancelled','error'].includes(job.state)&&(old.state==='running'||old.scan_id!==job.scan_id||job.scan_id&&!catalogs.some(r=>r.scan_id===job.scan_id))){catalogs=await api('catalogs');if(['overview','files'].includes(current))render()}if(current==='drives')renderJob();updateThumbnailStatus();updateEjectControls();if(current==='computers'&&!$('modal').innerHTML)refreshComputerDashboard();if(current==='sync'&&!$('modal').innerHTML)syncPage();updateScanNotice()}catch{}finally{scanTickBusy=false}}
+let sharedRefreshBusy=false;
+async function refreshSharedState(){
+ if(sharedRefreshBusy||!settings.enabled||!settings.paired||document.hidden||detailOpen||$('modal').innerHTML)return;
+ sharedRefreshBusy=true;
+ try{
+  const oldCatalogs=JSON.stringify(catalogs);catalogs=await api('catalogs');
+  const catalogsChanged=oldCatalogs!==JSON.stringify(catalogs);
+  const data=await api('inventory'),changed=JSON.stringify(items)!==JSON.stringify(data.items)||inventoryReady===!!data.offline;
+  applyInventory(data);
+  $('connection').innerHTML=data.offline?'Offline · cached inventory':'<i class="dot good"></i>Inventory connected';
+  if(detailOpen||$('modal').innerHTML)return;
+  if(current==='inventory'&&(changed||catalogsChanged))inventoryGrid();
+  else if(current==='computers')refreshComputerDashboard();
+  else if(current==='sync')syncPage();
+  else if(current==='drives'&&(changed||catalogsChanged))renderJob();
+  else if(current==='drivestats'&&(changed||catalogsChanged)&&!document.activeElement.matches('input,select,textarea')){const scroll=$('main').scrollTop;drivestats();$('main').scrollTop=scroll;}
+  else if(['overview','files'].includes(current)&&(changed||catalogsChanged)&&!document.activeElement.matches('input,textarea,select'))render();
+ }catch(e){inventoryReady=false;$('connection').textContent='Inventory refresh failed · retrying'}finally{sharedRefreshBusy=false}
+}
+window.addEventListener('pywebviewready',async()=>{try{settings=await api('settings');if(settings.paired){try{applyInventory(await api('inventory_cached'))}catch{}}render();catalogs=await api('catalogs');syncState=await api('sync_status');setInterval(tick,1600);
+setInterval(refreshSharedState,10000);setInterval(()=>hardwareRefresh(true),6000);hardwareRefresh();if(settings.paired)refreshInventory()}catch(e){toast(err(e))}});
+
+// The managed launcher injects update controls at the end of body. Move the
+// original live nodes into the sidebar after parsing; their event handlers stay intact.
+function dockUpdater(){
+ const updates=$('gcUpdates'),sidebar=document.querySelector('.sidebar');
+ if(updates&&sidebar&&updates.parentElement!==sidebar)sidebar.appendChild(updates)
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dockUpdater,{once:true});else dockUpdater();
+
+const requestAPI=d=>api("family_requests",d);
+/* Shared household request panel. All content is inserted as text, never HTML. */
+const requestUI=(()=>{
+ const make=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+ let dialog,body,status,busy=false,profile='',data;
+ try{profile=localStorage.getItem('gc-request-profile')||''}catch{}
+ const call=d=>requestAPI(d);
+ const btn=(label,fn)=>{const b=make('button',label);b.type='button';b.className='btn secondary';b.onclick=()=>{if(busy)return;busy=true;b.disabled=true;Promise.resolve().then(fn).catch(e=>{status.textContent=e.message||String(e)}).finally(()=>{busy=false;b.disabled=false})};return b};
+ const select=(list,placeholder,value='')=>{const s=make('select');s.append(new Option(placeholder,''),...list.map(x=>new Option(x.name,x.id)));s.value=value;return s};
+ const field=(label,input)=>{const l=make('label',label);l.append(input);return l};
+ const input=(type,value='',max=100)=>{const n=make('input');n.type=type;n.value=value;n.maxLength=max;return n};
+ const row=(...nodes)=>{const r=make('div');r.className='gc-request-row';r.append(...nodes);return r};
+ const panel=()=>{const p=make('section');p.className='gc-request-card';return p};
+ function base(title){
+  if(!dialog){dialog=make('dialog');dialog.className='gc-request-dialog';document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()})}
+  dialog.replaceChildren();const close=btn('Close',()=>{dialog.close()});const top=row(make('h2',title),close);top.style.justifyContent='space-between';status=make('p');status.setAttribute('role','status');body=make('div');dialog.append(top,status,body);if(!dialog.open)dialog.showModal();
+ }
+ function remember(value){profile=value;try{localStorage.setItem('gc-request-profile',profile)}catch{}}
+ async function load(){data=await call({op:'list'});return data}
+ function profileSelect(){const s=select(data.people.filter(p=>p.active),'Choose your name',profile);s.onchange=()=>remember(s.value);return s}
+ const id=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')};
+ async function compose(item){
+  base('Request an item');status.textContent='Loading…';await load();const ctx=await call({op:'context',item});status.textContent='';body.append(make('h3',ctx.item+' · '+ctx.name),make('p',ctx.location||'Unassigned'));
+  const active=data.people.filter(p=>p.active);
+  if(active.length<2){body.append(make('p','Add at least two active family members in Family Requests.'),btn('Family Requests',center));return}
+  const from=profileSelect(),to=select(active,'Choose recipient',ctx.owner),scope=select([{id:'Entire item / tote',name:'Entire item / tote'},{id:'Specific contents',name:'Specific contents'}],'Choose what you need','Entire item / tote'),specific=input('text','',200),note=make('textarea');note.maxLength=2000;note.rows=3;specific.placeholder='Describe the contents';specific.hidden=true;scope.onchange=()=>{specific.hidden=scope.value!=='Specific contents'};
+  const fix=()=>{const old=to.value;to.replaceChildren(new Option('Choose recipient',''),...active.filter(p=>p.id!==from.value).map(p=>new Option(p.name,p.id)));to.value=old!==from.value?old:''};from.onchange=()=>{remember(from.value);fix()};fix();
+  let rid=id(),last='';
+  body.append(field('Requested by',from),field('Send request to',to),field('What do you need?',scope),specific,field('Optional note',note));
+  if(!data.mail_ready)body.append(make('p','Email is not configured yet. Your request will still be saved.'));
+  body.append(btn('Send request',async()=>{
+   if(!from.value||!to.value||!scope.value)throw Error('Choose your name, recipient and request type.');
+   if(scope.value==='Specific contents'&&!specific.value.trim())throw Error('Describe the contents you want.');
+   const payload={op:'create',item,requester:from.value,recipient:to.value,scope:scope.value==='Specific contents'?specific.value.trim():scope.value,note:note.value};
+   const key=JSON.stringify(payload);if(last&&last!==key)rid=id();last=key;
+   const result=await call({...payload,id:rid});remember(from.value);await center();status.textContent='Request saved · email '+mailLabel(result.email_state);
+  }));
+ }
+ const mailLabel=s=>({queued:'queued',sending:'sending',sent:'sent',failed:'failed — admin can retry',review:'delivery uncertain — check before retrying',not_configured:'not configured',cancelled:'cancelled'}[s]||s);
+ async function center(){
+  base('Family Requests');status.textContent='Loading…';await load();status.textContent='';const p=profileSelect();
+  const counts=make('p',data.requests.filter(r=>['pending','acknowledged'].includes(r.status)).length+' pending · '+data.requests.filter(r=>r.status==='ready').length+' ready · '+data.requests.filter(r=>r.status==='completed').length+' completed');
+  body.append(field('My profile',p),row(btn('Refresh',center),...(data.admin?[btn('Manage family & locations',directory)]:[])),counts);
+  const list=make('div'),filter=select([{id:'all',name:'All household requests'},{id:'incoming',name:'Requests for me'},{id:'outgoing',name:'My requests'}],'Filter','all');body.append(field('Show',filter),list);
+  const draw=()=>{list.replaceChildren();const visible=data.requests.filter(r=>filter.value==='all'||(filter.value==='incoming'?r.recipient===profile:r.requester===profile));if(!visible.length)list.append(make('p','No requests here yet.'));
+   for(const r of visible){const card=panel();card.append(make('h3',r.item+' · '+r.item_name),make('p',r.requester_name+' → '+r.recipient_name+' · '+r.status),make('p',r.location||'Unassigned'),make('p',r.scope),...(r.note?[make('p','Note: '+r.note)]:[]),make('small',new Date(r.created).toLocaleString()+' · Email: '+mailLabel(r.email_state)));
+    const actions=[];const change=(label,value)=>btn(label,async()=>{if(value==='cancelled'&&!confirm('Cancel this request?'))return;await call({op:'status',id:r.id,person:profile,status:value});await center()});
+    if(profile===r.recipient&&r.status==='pending')actions.push(change('Acknowledge','acknowledged'));
+    if(profile===r.recipient&&['pending','acknowledged'].includes(r.status))actions.push(change('Ready for pickup','ready'));
+    if([r.recipient,r.requester].includes(profile)&&r.status==='ready')actions.push(change('Complete','completed'));
+    if([r.recipient,r.requester].includes(profile)&&!['completed','cancelled'].includes(r.status))actions.push(change('Cancel request','cancelled'));
+    if(data.admin&&data.mail_ready&&!['completed','cancelled'].includes(r.status)&&['failed','review','not_configured'].includes(r.email_state))actions.push(btn('Retry email',async()=>{if(!confirm('Retry sending this email? If delivery was uncertain, check with the recipient first to avoid duplicate mail.'))return;await call({op:'retry',id:r.id});await center()}));
+    if(actions.length)card.append(row(...actions));list.append(card)
+   }};
+  p.onchange=()=>{remember(p.value);draw()};filter.onchange=draw;draw()
+ }
+ async function directory(){
+  base('Family directory');status.textContent='Loading…';await load();status.textContent='';if(!data.admin)throw Error('Administrator access required.');
+  body.append(btn('Back to requests',center),make('p',data.mail_ready?'Email configuration detected. Delivery status appears on each request.':'Configure SMTP in the Home Assistant add-on settings before sending mail.'));
+  const edit=person=>{const c=panel(),name=input('text',person?.name||''),email=input('email',person?.email||'',254),active=input('checkbox');active.checked=person?.active!==0;c.append(make('h3',person?'Edit '+person.name:'Add family member'),field('Name',name),field('Email address',email),row(field('Active',active)),btn('Save member',async()=>{if(!name.value.trim()||!email.checkValidity()||!email.value.trim())throw Error('Enter a name and valid email.');await call({op:'save_person',id:person?.id||'',name:name.value,email:email.value,active:active.checked});await directory()}));return c};
+  body.append(edit(null));for(const person of data.people)body.append(edit(person));
+  const c=panel(),loc=select(data.locations.map(l=>({id:l.id,name:l.id+' · '+l.name})),'Choose closet, room or tote'),owner=select(data.people.filter(p=>p.active),'No assigned owner');loc.onchange=()=>{owner.value=data.owners.find(o=>o.location===loc.value)?.person||''};
+  c.append(make('h3','Storage ownership'),field('Storage location',loc),field('Responsible family member',owner),btn('Save location owner',async()=>{if(!loc.value)throw Error('Choose a location first.');await call({op:'assign_owner',location:loc.value,person:owner.value});await directory()}));
+  for(const o of data.owners){const l=data.locations.find(x=>x.id===o.location),p=data.people.find(x=>x.id===o.person);c.append(make('p',(l?.name||o.location)+' → '+(p?.name||'Inactive member')))}
+  body.append(c)
+ }
+ function run(fn){return (...a)=>{if(busy)return;busy=true;Promise.resolve().then(()=>fn(...a)).catch(e=>{if(status)status.textContent=e.message||String(e);else alert(e.message||String(e))}).finally(()=>{busy=false})}}
+ return {center:run(center),compose:run(compose),directory:run(directory)}
+})();
+
+$("requestsNav").onclick=requestUI.center;
+</script></body></html>

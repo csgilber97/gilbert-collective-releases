@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.4.8",
+  "version": "0.4.9",
   "base": null,
   "files": {
-    "Gilbert_Collective.py": "cc9931b04428be00f40f60b7fa9c761c2d62362fe5ca69a29d8c431da3af9535",
+    "Gilbert_Collective.py": "5acc481c397806ba1b3e77acd2329e7cb236209f6c150316a842cd95f13a0aa0",
+    "README.txt": "7a082709895c957c9a744cda6aa667d7aeae340e90504c6134a41c5991ef0e61",
     "drive_engine.py": "e52e95da21d4d1b998470457a48adfd40d0b706ccba7e99f167e486dbc2ccb80",
-    "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
-    "workspace.html": "7758245a1998417dfca592216b97a2723543574463f3443e670014cd7d9a3499",
     "requirements.txt": "6c6730c421192844f9f7c10afb0aed29c19552a59179d9018234269703ea8b51",
-    "README.txt": "cfd856e8cc0d2f2e0d04b9b7c4d3d5311cd6b7d357c06d84a45bdd1208513918"
+    "sync_client.py": "091e2a5b96bd4a579e14de2b60e224a39d715a2a4bedf276bddfff594ce07282",
+    "workspace.html": "360255a9717ecaf498668f60b61a4c1c8261b7cbc37d9e460b29a342a823e07d"
   },
-  "notes": "Family Requests, household directory, storage ownership and shared request tracking. Update the HA add-on to 0.4.8 first. Configure SMTP once in HA. Windows 0.4.7 photo navigation retained."
+  "notes": "Windows File Explorer: search all indexed drives or one saved catalog. Show drive/PC on results. Edit immediately from cached data with revision verification. HA 0.4.8 unchanged."
 }
